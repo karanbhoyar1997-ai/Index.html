@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ResumeAI — Professional CV & Resume Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --mono: 'DM Mono', monospace;
+
+  --bg: #F8F6F1;
+  --bg-surface: #FFFFFF;
+  --bg-raised: #FDFCFA;
+  --bg-sunken: #F2EFE8;
+  --bg-overlay: rgba(0,0,0,0.45);
+
+  --ink: #1C1917;
+  --ink-2: #44403C;
+  --ink-3: #78716C;
+  --ink-4: #A8A29E;
+
+  --border: rgba(28,25,23,0.1);
+  --border-em: rgba(28,25,23,0.2);
+
+  --accent: #5B3FDE;
+  --accent-light: #EDE9FF;
+  --accent-mid: #7C63E8;
+  --accent-dark: #3B26A8;
+
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --amber: #D97706;
+  --amber-bg: #FEF3C7;
+  --red: #DC2626;
+  --red-bg: #FEE2E2;
+  --blue: #2563EB;
+  --blue-bg: #DBEAFE;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.07);
+
+  --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+[data-theme="dark"] {
+  --bg: #0F0E0D;
+  --bg-surface: #1A1917;
+  --bg-raised: #211F1D;
+  --bg-sunken: #141312;
+  --ink: #F5F3EF;
+  --ink-2: #D4CFC9;
+  --ink-3: #8C877F;
+  --ink-4: #5C5751;
+  --border: rgba(245,243,239,0.08);
+  --border-em: rgba(245,243,239,0.16);
+  --accent-light: #2D1F6E;
+}
+html, body { height: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-em); border-radius: 99px; }
+
+/* ===== LAYOUT ===== */
+#app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+/* ===== TOPBAR ===== */
+#topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; height: 56px; flex-shrink: 0;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 32px; height: 32px; border-radius: var(--radius-md);
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand-icon svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.brand-name { font-family: var(--serif); font-size: 20px; color: var(--ink); }
+.brand-name span { color: var(--accent); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ===== MAIN CONTENT ===== */
+#main { display: flex; flex: 1; overflow: hidden; }
+
+/* ===== SIDEBAR ===== */
+#sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto; padding: 12px 10px 20px;
+}
+.nav-section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-4);
+  padding: 12px 10px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-md);
+  font-size: 13.5px; cursor: pointer; border: none;
+  background: transparent; color: var(--ink-3);
+  text-align: left; transition: all var(--transition); width: 100%;
+  font-family: var(--sans); font-weight: 400;
+  position: relative; white-space: nowrap; overflow: hidden;
+}
+.nav-item:hover { background: var(--bg-sunken); color: var(--ink); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.nav-item.active .nav-icon { color: var(--accent); }
+.nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.8; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  background: var(--accent); color: #fff;
+  padding: 1px 6px; border-radius: 99px; line-height: 1.6;
+}
+
+/* ===== CONTENT AREA ===== */
+#content {
+  flex: 1; overflow-y: auto;
+  padding: 28px 32px 60px;
+  background: var(--bg);
+}
+.content-inner { max-width: 720px; }
+
+/* ===== SECTION HEADER ===== */
+.section-header { margin-bottom: 24px; }
+.section-title {
+  font-family: var(--serif); font-size: 26px;
+  color: var(--ink); margin-bottom: 4px; font-style: italic;
+}
+.section-sub { font-size: 13px; color: var(--ink-3); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 16px;
+}
+.card-raised {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+}
+.card-controls { display: flex; gap: 6px; margin-left: auto; }
+
+/* ===== FORM FIELDS ===== */
+.field { margin-bottom: 14px; }
+.field-label {
+  display: block; font-size: 11.5px; font-weight: 600;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 5px;
+}
+.field-input {
+  width: 100%; font-family: var(--sans); font-size: 14px;
+  color: var(--ink); background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 9px 12px;
+  outline: none; transition: border-color var(--transition), box-shadow var(--transition);
+  -webkit-appearance: none;
+}
+.field-input:hover { border-color: var(--border-em); }
+.field-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,63,222,0.12); }
+textarea.field-input { resize: vertical; line-height: 1.6; min-height: 80px; }
+select.field-input { cursor: pointer; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 600px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  padding: 8px 16px; border-radius: var(--radius-md);
+  border: 1px solid var(--border-em); background: var(--bg-surface);
+  color: var(--ink); cursor: pointer; white-space: nowrap;
+  transition: all var(--transition); text-decoration: none;
+  line-height: 1.4;
+}
+.btn:hover { background: var(--bg-sunken); border-color: var(--border-em); }
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--bg-sunken); border-color: var(--border); }
+.btn-danger { color: var(--red); border-color: var(--border); }
+.btn-danger:hover { background: var(--red-bg); border-color: var(--red); }
+.btn-sm { font-size: 12px; padding: 5px 10px; border-radius: var(--radius-sm); gap: 5px; }
+.btn-lg { font-size: 15px; padding: 11px 22px; border-radius: var(--radius-lg); }
+.btn-icon { padding: 8px; width: 34px; height: 34px; justify-content: center; }
+.btn-icon.btn-sm { width: 28px; height: 28px; padding: 4px; }
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-primary svg, .btn-loading svg { stroke: #fff; }
+.btn-loading { opacity: 0.8; pointer-events: none; }
+
+/* ===== BADGES / TAGS ===== */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: var(--radius-full); letter-spacing: 0.02em;
+}
+.badge-purple { background: var(--accent-light); color: var(--accent); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-gray { background: var(--bg-sunken); color: var(--ink-3); }
+
+/* ===== SKILL CHIPS ===== */
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12.5px; font-weight: 500;
+  padding: 5px 10px; border-radius: var(--radius-full);
+  background: var(--accent-light); color: var(--accent);
+  border: 1px solid rgba(91,63,222,0.15);
+  cursor: default; transition: all var(--transition);
+}
+.chip button {
+  background: none; border: none; cursor: pointer;
+  color: var(--accent-mid); font-size: 15px; line-height: 1;
+  padding: 0; margin-left: 1px; opacity: 0.6; transition: opacity var(--transition);
+}
+.chip button:hover { opacity: 1; }
+.chip-gray { background: var(--bg-sunken); color: var(--ink-3); border-color: var(--border); }
+.chip-gray button { color: var(--ink-3); }
+
+/* ===== ENTRY CARD ===== */
+.entry {
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  position: relative;
+  transition: border-color var(--transition);
+}
+.entry:hover { border-color: var(--border-em); }
+.entry-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+.entry-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.entry-subtitle { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.entry-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-track { height: 6px; background: var(--bg-sunken); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+/* ===== AI BANNER ===== */
+.ai-banner {
+  background: linear-gradient(135deg, var(--accent-light) 0%, #F0EEFF 100%);
+  border: 1px solid rgba(91,63,222,0.2);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-bottom: 20px;
+}
+.ai-banner-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ai-banner-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ai-banner-title { font-size: 14px; font-weight: 600; color: var(--accent-dark); margin-bottom: 2px; }
+.ai-banner-desc { font-size: 13px; color: var(--accent); line-height: 1.5; }
+
+/* ===== AI RESULT CARD ===== */
+.ai-result {
+  border: 1px solid rgba(91,63,222,0.2);
+  background: linear-gradient(to bottom, var(--accent-light), var(--bg-surface));
+  border-radius: var(--radius-lg); padding: 18px 20px; margin-top: 16px;
+}
+.ai-result-header { font-size: 14px; font-weight: 600; color: var(--accent-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* ===== SCORE DISPLAY ===== */
+.score-ring {
+  width: 96px; height: 96px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.score-ring svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+.score-ring-number { font-size: 28px; font-weight: 600; color: var(--ink); }
+.score-ring-label { font-size: 10px; color: var(--ink-3); text-align: center; }
+
+/* ===== TEMPLATE GRID ===== */
+.template-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.template-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md); padding: 0;
+  cursor: pointer; transition: all var(--transition); overflow: hidden;
+}
+.template-card:hover { border-color: var(--border-em); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.template-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91,63,222,0.12); }
+.template-thumb { height: 80px; display: flex; overflow: hidden; }
+.template-name { font-size: 12px; font-weight: 500; padding: 8px 10px; color: var(--ink); }
+
+/* ===== RESUME PREVIEW ===== */
+#preview-panel {
+  width: 420px; flex-shrink: 0;
+  background: var(--bg-sunken);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+#preview-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--bg-surface);
+  border-bottom: 1px solid var(--border); gap: 8px; flex-shrink: 0;
+}
+#preview-inner { padding: 16px; flex: 1; }
+.resume-page {
+  background: #fff; color: #111;
+  box-shadow: var(--shadow-lg);
+  border-radius: 4px;
+  width: 100%; transform-origin: top left;
+  font-size: 9.5px;
+  overflow: hidden;
+}
+/* ===== DIVIDER ===== */
+.divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+/* ===== TOGGLE / SWITCH ===== */
+.toggle {
+  position: relative; display: inline-block;
+  width: 36px; height: 20px; flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--border-em); border-radius: 99px; cursor: pointer;
+  transition: background var(--transition);
+}
+.toggle-slider::before {
+  content: ''; position: absolute;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; left: 3px; top: 3px;
+  transition: transform var(--transition);
+}
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+/* ===== TABS ===== */
+.tab-bar { display: flex; gap: 2px; background: var(--bg-sunken); border-radius: var(--radius-md); padding: 3px; margin-bottom: 18px; }
+.tab {
+  flex: 1; text-align: center; padding: 7px 10px;
+  font-size: 12.5px; font-weight: 500; border: none;
+  background: transparent; color: var(--ink-3); border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition); font-family: var(--sans);
+}
+.tab.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+/* ===== SPINNER ===== */
+.spinner {
+  display: inline-block; width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: currentColor; border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.spinner-dark { border-color: var(--border-em); border-top-color: var(--accent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== PULSE ===== */
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--ink); color: var(--bg);
+  padding: 10px 20px; border-radius: var(--radius-full);
+  font-size: 13px; font-weight: 500; z-index: 9999;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none; white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ===== MODAL ===== */
+.modal-backdrop {
+  position: fixed; inset: 0; background: var(--bg-overlay);
+  z-index: 500; display: flex; align-items: center; justify-content: center;
+  padding: 20px; backdrop-filter: blur(4px);
+}
+.modal {
+  background: var(--bg-surface); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg); padding: 28px 30px;
+  width: 100%; max-width: 580px; max-height: 90vh;
+  overflow-y: auto; position: relative;
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-title { font-family: var(--serif); font-size: 22px; font-style: italic; }
+
+/* ===== EMPTY STATE ===== */
+.empty-state { text-align: center; padding: 28px 20px; color: var(--ink-3); }
+.empty-state-icon { font-size: 32px; margin-bottom: 10px; opacity: 0.4; }
+.empty-state p { font-size: 13px; }
+
+/* ===== KEYWORD HIGHLIGHT ===== */
+mark { background: #FEF08A; color: #713F12; border-radius: 3px; padding: 0 2px; }
+
+/* ===== COVER LETTER ===== */
+.cover-letter-output {
+  background: var(--bg-raised); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px; font-size: 14px;
+  line-height: 1.8; color: var(--ink-2); white-space: pre-wrap;
+  margin-top: 16px; font-family: var(--serif);
+}
+
+/* ===== INTERVIEW PREP ===== */
+.question-card {
+  background: var(--bg-raised); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px;
+}
+.question-text { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+.question-category { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ===== JOB TRACKER ===== */
+.tracker-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tracker-col { background: var(--bg-raised); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px; min-height: 200px; }
+.tracker-col-header { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.tracker-card {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 10px 12px; margin-bottom: 8px;
+  font-size: 13px; cursor: pointer; transition: all var(--transition);
+}
+.tracker-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.tracker-company { font-weight: 600; color: var(--ink); }
+.tracker-role { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.tracker-date { color: var(--ink-4); font-size: 11px; margin-top: 4px; }
+
+/* ===== VERSION HISTORY ===== */
+.version-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); margin-bottom: 8px;
+  background: var(--bg-raised); transition: all var(--transition);
+  cursor: pointer;
+}
+.version-item:hover { border-color: var(--accent); }
+.version-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.version-info { flex: 1; }
+.version-name { font-size: 13px; font-weight: 500; }
+.version-date { font-size: 11px; color: var(--ink-3); }
+
+/* ===== DASHBOARD ===== */
+.stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+.stat-value { font-size: 28px; font-weight: 600; color: var(--ink); line-height: 1; }
+.stat-label { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+
+/* ===== ICONS (inline SVG shortcuts) ===== */
+.icon { display: inline-block; width: 16px; height: 16px; vertical-align: middle; }
+
+/* ===== PRINT ===== */
+@media print {
+  #topbar, #sidebar, #preview-panel, #preview-topbar, #content { display: none !important; }
+  #print-target { display: block !important; }
+}
+#print-target { display: none; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.25s ease-out both; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  #preview-panel { display: none; }
+  #sidebar { width: 64px; }
+  .nav-item span, .nav-section-label { display: none; }
+  .nav-item { justify-content: center; padding: 10px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      </div>
+      <span class="brand-name">Resume<span>AI</span></span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-ghost" onclick="saveData()" id="save-btn">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button class="btn btn-sm btn-ghost" onclick="saveVersion()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Version
+      </button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="theme-btn">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn btn-sm btn-primary" onclick="showSection('preview')">
+        <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Preview
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- SIDEBAR -->
+    <nav id="sidebar">
+      <div class="nav-section-label">Resume</div>
+      <button class="nav-item active" onclick="showSection('dashboard')" data-section="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="showSection('profile')" data-section="profile">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Personal Info</span>
+      </button>
+      <button class="nav-item" onclick="showSection('summary')" data-section="summary">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        <span>Summary</span>
+      </button>
+      <button class="nav-item" onclick="showSection('experience')" data-section="experience">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <span>Experience</span>
+      </button>
+      <button class="nav-item" onclick="showSection('education')" data-section="education">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Education</span>
+      </button>
+      <button class="nav-item" onclick="showSection('skills')" data-section="skills">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+        <span>Skills</span>
+      </button>
+      <button class="nav-item" onclick="showSection('languages')" data-section="languages">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span>Languages</span>
+      </button>
+      <button class="nav-item" onclick="showSection('projects')" data-section="projects">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>Projects</span>
+      </button>
+      <button class="nav-item" onclick="showSection('certifications')" data-section="certifications">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Certifications</span>
+      </button>
+      <button class="nav-item" onclick="showSection('achievements')" data-section="achievements">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        <span>Achievements</span>
+      </button>
+
+      <div class="nav-section-label">AI Tools</div>
+      <button class="nav-item" onclick="showSection('tailoring')" data-section="tailoring">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>AI Tailoring</span>
+        <span class="nav-badge">AI</span>
+      </button>
+      <button class="nav-item" onclick="showSection('ats')" data-section="ats">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>ATS Score</span>
+        <span class="nav-badge">AI</span>
+      </button>
+      <button class="nav-item" onclick="showSection('coverletter')" data-section="coverletter">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>Cover Letter</span>
+        <span class="nav-badge">AI</span>
+      </button>
+      <button class="nav-item" onclick="showSection('interview')" data-section="interview">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Interview Prep</span>
+        <span class="nav-badge">AI</span>
+      </button>
+
+      <div class="nav-section-label">Manage</div>
+      <button class="nav-item" onclick="showSection('tracker')" data-section="tracker">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Job Tracker</span>
+      </button>
+      <button class="nav-item" onclick="showSection('versions')" data-section="versions">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span>Versions</span>
+      </button>
+      <button class="nav-item" onclick="showSection('preview')" data-section="preview">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>Preview & Export</span>
+      </button>
+    </nav>
+
+    <!-- CONTENT -->
+    <div id="content">
+      <div class="content-inner" id="section-content"></div>
+    </div>
+
+    <!-- LIVE PREVIEW PANEL -->
+    <div id="preview-panel">
+      <div id="preview-topbar">
+        <span style="font-size:12px;font-weight:600;color:var(--ink-3)">LIVE PREVIEW</span>
+        <div style="display:flex;gap:6px">
+          <select id="preview-template-select" class="field-input" style="font-size:12px;padding:4px 8px;width:auto" onchange="currentTemplate=this.value;renderPreview()">
+            <option value="europass">Europass</option>
+            <option value="minimal">Minimal ATS</option>
+            <option value="modern">Modern</option>
+            <option value="creative">Creative</option>
+            <option value="academic">Academic</option>
+            <option value="technical">Technical</option>
+          </select>
+          <button class="btn btn-sm" onclick="printResume()">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            PDF
+          </button>
+        </div>
+      </div>
+      <div id="preview-inner">
+        <div id="resume-preview" class="resume-page"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- PRINT TARGET -->
+<div id="print-target"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let currentSection = 'dashboard';
+let currentTemplate = 'europass';
+
+let data = JSON.parse(localStorage.getItem('resumeai_data') || 'null') || {
+  fullName: 'Priya Sharma',
+  jobTitle: 'Senior Software Engineer',
+  email: 'priya.sharma@email.com',
+  phone: '+91 98765 43210',
+  location: 'Mumbai, India',
+  linkedin: 'linkedin.com/in/priyasharma',
+  github: 'github.com/priyasharma',
+  website: '',
+  photo: '',
+  summary: 'Results-driven software engineer with 6+ years building scalable backend systems and cloud-native applications. Proficient in Python, Go, and distributed systems design. Proven track record of leading high-impact engineering initiatives in fast-paced product environments.',
+  experience: [
+    { id: 1, company: 'Infosys Ltd', role: 'Senior Software Engineer', start: '2021-01', end: '', current: true, location: 'Pune, India', description: '• Architected microservices platform handling 2M+ daily requests using Go and Kubernetes\n• Led migration from monolith to event-driven architecture, reducing latency by 45%\n• Mentored 4 junior engineers and drove code review culture across the team\n• Implemented CI/CD pipelines with Jenkins and ArgoCD, cutting deployment time by 60%' },
+    { id: 2, company: 'Tata Consultancy Services', role: 'Software Engineer', start: '2018-06', end: '2021-01', current: false, location: 'Mumbai, India', description: '• Built RESTful APIs using Python/Django for fintech clients processing ₹50Cr/day\n• Optimised PostgreSQL queries reducing report generation time by 60%\n• Integrated third-party payment gateways (Razorpay, PayU) for 3 enterprise clients' }
+  ],
+  education: [
+    { id: 1, institution: 'IIT Bombay', degree: 'B.Tech', field: 'Computer Science & Engineering', start: '2014', end: '2018', gpa: '8.4/10', description: 'Specialisation in Distributed Systems. Dean\'s List 2016, 2017.' }
+  ],
+  skills: ['Python', 'Go', 'Kubernetes', 'Docker', 'AWS', 'PostgreSQL', 'Redis', 'Kafka', 'React', 'TypeScript', 'Terraform', 'gRPC'],
+  languages: [
+    { id: 1, language: 'English', level: 'C1' },
+    { id: 2, language: 'Hindi', level: 'Native' },
+    { id: 3, language: 'Marathi', level: 'Native' }
+  ],
+  projects: [
+    { id: 1, name: 'OpenMetrics Dashboard', url: 'github.com/priyasharma/openmetrics', tech: 'Go, ClickHouse, Grafana', description: 'Real-time observability platform processing 10M+ metrics/day. Reduced MTTR by 35% for on-call teams.' },
+    { id: 2, name: 'AutoScale Controller', url: 'github.com/priyasharma/autoscale', tech: 'Python, Kubernetes, Prometheus', description: 'Custom HPA controller that reduced cloud costs by 28% through intelligent workload prediction.' }
+  ],
+  certifications: [
+    { id: 1, name: 'AWS Solutions Architect – Associate', issuer: 'Amazon Web Services', year: '2022', credentialId: 'AWS-SAA-123456' },
+    { id: 2, name: 'Certified Kubernetes Administrator (CKA)', issuer: 'CNCF', year: '2023', credentialId: 'CKA-789012' }
+  ],
+  achievements: [
+    { id: 1, title: 'Best Engineer Award', org: 'Infosys', year: '2022', description: 'Awarded for leading the zero-downtime migration of a critical payments service.' },
+    { id: 2, title: 'Open Source Contributor', org: 'CNCF', year: '2023', description: 'Merged 8 PRs to the OpenTelemetry Go SDK with 500+ GitHub stars.' }
+  ],
+  hobbies: 'Distance running, open-source contribution, technical blogging',
+  references: 'Available on request'
+};
+
+let versions = JSON.parse(localStorage.getItem('resumeai_versions') || '[]');
+let jobApplications = JSON.parse(localStorage.getItem('resumeai_jobs') || 'null') || {
+  wishlist: [],
+  applied: [{ id: 1, company: 'Stripe', role: 'Senior Backend Engineer', date: '2024-01-10', salary: '$150k', url: '' }],
+  interview: [{ id: 2, company: 'Cloudflare', role: 'Infrastructure Engineer', date: '2024-01-15', salary: '', url: '' }],
+  offer: []
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+const uid = () => Date.now() + Math.random().toString(36).slice(2);
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function toast(msg, duration = 2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function saveData() {
+  localStorage.setItem('resumeai_data', JSON.stringify(data));
+  localStorage.setItem('resumeai_jobs', JSON.stringify(jobApplications));
+  document.getElementById('save-btn').innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polyline points="20 6 9 17 4 12"/></svg> Saved`;
+  setTimeout(() => {
+    document.getElementById('save-btn').innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save`;
+  }, 2000);
+}
+
+function saveVersion() {
+  const name = prompt('Version name (e.g. "Tailored for Google SWE"):', `Version ${versions.length + 1}`);
+  if (!name) return;
+  versions.unshift({ id: uid(), name, date: new Date().toLocaleDateString(), snapshot: JSON.parse(JSON.stringify(data)) });
+  if (versions.length > 20) versions = versions.slice(0, 20);
+  localStorage.setItem('resumeai_versions', JSON.stringify(versions));
+  toast('✓ Version saved: ' + name);
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+function showSection(id) {
+  currentSection = id;
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.section === id);
+  });
+  const el = document.getElementById('section-content');
+  el.innerHTML = '';
+  const sections = { dashboard, profile, summary, experience, education, skills, languages, projects, certifications, achievements, tailoring, ats, coverletter, interview, tracker, versions: versionsSection, preview };
+  const fn = sections[id];
+  if (fn) {
+    el.innerHTML = fn();
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+    initSection(id);
+  }
+  renderPreview();
+}
+
+function initSection(id) {
+  if (id === 'skills') initSkillsSection();
+  if (id === 'tracker') initTracker();
+}
+
+// ============================================================
+// CALL CLAUDE API
+// ============================================================
+async function callClaude(systemPrompt, userContent, maxTokens = 1000) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userContent }]
+    })
+  });
+  if (!resp.ok) throw new Error('API error: ' + resp.status);
+  const d = await resp.json();
+  return (d.content || []).map(c => c.text || '').join('');
+}
+
+function parseJSON(text) {
+  try {
+    return JSON.parse(text.replace(/```json\n?|```\n?/g, '').trim());
+  } catch(e) {
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw e;
+  }
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function dashboard() {
+  const expCount = data.experience.length;
+  const skillCount = data.skills.length;
+  const projCount = data.projects.length;
+  const totalApps = Object.values(jobApplications).flat().length;
+  return `
+  <div class="section-header">
+    <div class="section-title">Welcome back</div>
+    <div class="section-sub">Your resume dashboard — everything at a glance</div>
+  </div>
+  <div class="stat-cards">
+    <div class="stat-card">
+      <div class="stat-value">${expCount}</div>
+      <div class="stat-label">Work Experiences</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${skillCount}</div>
+      <div class="stat-label">Skills Listed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${projCount}</div>
+      <div class="stat-label">Projects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${totalApps}</div>
+      <div class="stat-label">Job Applications</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg style="width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile Strength
+    </div>
+    ${profileStrengthWidget()}
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <svg style="width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Quick Actions
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      ${[
+        ['tailoring','AI Job Tailor','Paste a JD and get a tailored resume','#7C63E8'],
+        ['ats','ATS Score Check','Analyse your resume for ATS compatibility','#16A34A'],
+        ['coverletter','Cover Letter','Generate a personalised cover letter','#D97706'],
+        ['interview','Interview Prep','Get role-specific interview questions','#2563EB'],
+        ['tracker','Job Tracker','Track all your applications','#DC2626'],
+        ['preview','Export Resume','Preview and download your resume','#0F766E'],
+      ].map(([sec,title,desc,color]) => `
+        <button onclick="showSection('${sec}')" class="btn btn-ghost" style="flex-direction:column;align-items:flex-start;height:auto;padding:14px;gap:4px;border:1px solid var(--border);border-radius:var(--radius-lg)">
+          <span style="font-size:13px;font-weight:600;color:${color}">${title}</span>
+          <span style="font-size:12px;color:var(--ink-3);text-align:left;white-space:normal;font-weight:400">${desc}</span>
+        </button>
+      `).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Recent Versions</div>
+    ${versions.length === 0 ? `<div class="empty-state"><p>No saved versions yet. Click <strong>Version</strong> in the top bar to save one.</p></div>` :
+      versions.slice(0,3).map(v => `
+      <div class="version-item" onclick="restoreVersion('${v.id}')">
+        <div class="version-dot"></div>
+        <div class="version-info">
+          <div class="version-name">${esc(v.name)}</div>
+          <div class="version-date">${v.date}</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();restoreVersion('${v.id}')">Restore</button>
+      </div>`).join('')
+    }
+  </div>`;
+}
+
+function profileStrengthWidget() {
+  const checks = [
+    ['Name & Title', !!(data.fullName && data.jobTitle)],
+    ['Contact Info', !!(data.email && data.phone)],
+    ['Summary', !!(data.summary && data.summary.length > 50)],
+    ['Experience', data.experience.length > 0],
+    ['Education', data.education.length > 0],
+    ['Skills (5+)', data.skills.length >= 5],
+    ['Projects', data.projects.length > 0],
+    ['Languages', data.languages.length > 0],
+    ['Certifications', data.certifications.length > 0],
+    ['LinkedIn', !!data.linkedin],
+  ];
+  const score = Math.round((checks.filter(c=>c[1]).length / checks.length) * 100);
+  const color = score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--red)';
+  return `
+  <div style="display:flex;align-items:center;gap:20px;margin-bottom:16px">
+    <div style="text-align:center">
+      <div style="font-size:36px;font-weight:600;color:${color};line-height:1">${score}%</div>
+      <div style="font-size:11px;color:var(--ink-3);margin-top:2px">Complete</div>
+    </div>
+    <div style="flex:1">
+      <div class="progress-track" style="height:8px;margin-bottom:10px">
+        <div class="progress-fill" style="width:${score}%;background:${color}"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">
+        ${checks.map(([label,ok]) => `
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:${ok?'var(--ink-2)':'var(--ink-4)'}">
+            <span style="color:${ok?'var(--green)':'var(--ink-4)'};font-size:14px">${ok?'✓':'○'}</span>${label}
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// PROFILE SECTION
+// ============================================================
+function profile() {
+  const d = data;
+  return `
+  <div class="section-header">
+    <div class="section-title">Personal Information</div>
+    <div class="section-sub">Your contact details and identity — appears at the top of every resume</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Basic Details</div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Full Name *</label>
+        <input class="field-input" id="f-fullName" value="${esc(d.fullName)}" placeholder="Priya Sharma" oninput="data.fullName=this.value;renderPreview()" />
+      </div>
+      <div class="field">
+        <label class="field-label">Professional Title *</label>
+        <input class="field-input" id="f-jobTitle" value="${esc(d.jobTitle)}" placeholder="Senior Software Engineer" oninput="data.jobTitle=this.value;renderPreview()" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Email *</label>
+        <input class="field-input" type="email" value="${esc(d.email)}" placeholder="priya@email.com" oninput="data.email=this.value;renderPreview()" />
+      </div>
+      <div class="field">
+        <label class="field-label">Phone *</label>
+        <input class="field-input" type="tel" value="${esc(d.phone)}" placeholder="+91 98765 43210" oninput="data.phone=this.value;renderPreview()" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Location</label>
+        <input class="field-input" value="${esc(d.location)}" placeholder="Mumbai, India" oninput="data.location=this.value;renderPreview()" />
+      </div>
+      <div class="field">
+        <label class="field-label">LinkedIn URL</label>
+        <input class="field-input" value="${esc(d.linkedin)}" placeholder="linkedin.com/in/yourname" oninput="data.linkedin=this.value;renderPreview()" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">GitHub / Portfolio</label>
+        <input class="field-input" value="${esc(d.github)}" placeholder="github.com/yourname" oninput="data.github=this.value;renderPreview()" />
+      </div>
+      <div class="field">
+        <label class="field-label">Website</label>
+        <input class="field-input" value="${esc(d.website)}" placeholder="yoursite.com" oninput="data.website=this.value;renderPreview()" />
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Additional Info</div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Hobbies / Interests</label>
+        <input class="field-input" value="${esc(d.hobbies||'')}" placeholder="Running, open source, photography" oninput="data.hobbies=this.value;renderPreview()" />
+      </div>
+      <div class="field">
+        <label class="field-label">References</label>
+        <input class="field-input" value="${esc(d.references||'')}" placeholder="Available on request" oninput="data.references=this.value;renderPreview()" />
+      </div>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SUMMARY SECTION
+// ============================================================
+function summary() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Professional Summary</div>
+    <div class="section-sub">3–5 sentences that position you for the role. Keep it punchy and keyword-rich.</div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label class="field-label">Summary / Career Objective</label>
+      <textarea class="field-input" rows="6" id="summary-ta" oninput="data.summary=this.value;renderPreview()" placeholder="e.g. Experienced software engineer with 6+ years...">${esc(data.summary)}</textarea>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px">
+      <span style="font-size:12px;color:var(--ink-4)" id="summary-count">${(data.summary||'').split(/\s+/).filter(Boolean).length} words</span>
+      <button class="btn btn-sm" onclick="aiRewriteSummary()">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        AI Rewrite
+      </button>
+    </div>
+  </div>
+  <div id="summary-ai-result"></div>`;
+}
+
+async function aiRewriteSummary() {
+  const el = document.getElementById('summary-ai-result');
+  el.innerHTML = `<div class="card" style="text-align:center;padding:24px"><div class="spinner spinner-dark pulse"></div><p style="margin-top:10px;font-size:13px;color:var(--ink-3)">Rewriting with AI...</p></div>`;
+  try {
+    const result = await callClaude(
+      'You are an expert resume writer. Rewrite the given professional summary to be punchy, ATS-optimised, and compelling. Return ONLY the rewritten summary text, no explanations, no quotes.',
+      `Current summary:\n${data.summary}\n\nRole: ${data.jobTitle}\nSkills: ${data.skills.join(', ')}`
+    );
+    el.innerHTML = `
+    <div class="ai-result">
+      <div class="ai-result-header"><svg style="width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> AI Suggestion</div>
+      <p style="font-size:14px;line-height:1.7;color:var(--ink-2);margin-bottom:14px">${esc(result)}</p>
+      <button class="btn btn-primary btn-sm" onclick="applySummary(this, ${JSON.stringify(result).replace(/'/g,'&apos;')})">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Apply
+      </button>
+    </div>`;
+  } catch(e) { el.innerHTML = `<div class="card"><p style="color:var(--red);font-size:13px">AI request failed. Check console.</p></div>`; }
+}
+
+function applySummary(btn, text) {
+  data.summary = text;
+  document.getElementById('summary-ta').value = text;
+  renderPreview();
+  toast('✓ Summary updated');
+  btn.closest('.ai-result').remove();
+}
+
+// ============================================================
+// EXPERIENCE SECTION
+// ============================================================
+function experience() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Work Experience</div>
+    <div class="section-sub">List your roles in reverse chronological order. Use bullet points with impact metrics.</div>
+  </div>
+  <div id="exp-list">
+    ${data.experience.map(expEntry).join('')}
+  </div>
+  <button class="btn" onclick="addExperience()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Experience
+  </button>`;
+}
+
+function expEntry(exp) {
+  return `
+  <div class="entry" id="exp-${exp.id}">
+    <div class="entry-header">
+      <div>
+        <div class="entry-title">${esc(exp.role || 'New Entry')} ${exp.company ? `<span style="color:var(--ink-3);font-weight:400">@ ${esc(exp.company)}</span>` : ''}</div>
+        <div class="entry-subtitle">${exp.start || ''}${exp.current ? ' – Present' : exp.end ? ` – ${exp.end}` : ''} ${exp.location ? `· ${esc(exp.location)}` : ''}</div>
+      </div>
+      <div class="entry-actions">
+        <button class="btn btn-sm btn-ghost" onclick="aiImproveExp(${exp.id})" title="AI Improve">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="deleteExp(${exp.id})">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Company *</label>
+        <input class="field-input" value="${esc(exp.company)}" placeholder="Infosys Ltd" oninput="updateExp(${exp.id},'company',this.value)" />
+      </div>
+      <div class="field">
+        <label class="field-label">Role / Title *</label>
+        <input class="field-input" value="${esc(exp.role)}" placeholder="Senior Engineer" oninput="updateExp(${exp.id},'role',this.value)" />
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label class="field-label">Start (YYYY-MM)</label>
+        <input class="field-input" value="${esc(exp.start)}" placeholder="2021-01" oninput="updateExp(${exp.id},'start',this.value)" />
+      </div>
+      <div class="field">
+        <label class="field-label">End (YYYY-MM)</label>
+        <input class="field-input" value="${esc(exp.end)}" placeholder="2023-06" ${exp.current?'disabled':''} oninput="updateExp(${exp.id},'end',this.value)" />
+      </div>
+      <div class="field" style="display:flex;align-items:flex-end;padding-bottom:4px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+          <label class="toggle"><input type="checkbox" ${exp.current?'checked':''} onchange="updateExp(${exp.id},'current',this.checked)"><span class="toggle-slider"></span></label>
+          Currently working here
+        </label>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="field-label">Location</label>
+        <input class="field-input" value="${esc(exp.location||'')}" placeholder="Mumbai, India" oninput="updateExp(${exp.id},'location',this.value)" />
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Description (use bullet points starting with •)</label>
+      <textarea class="field-input" rows="5" oninput="updateExp(${exp.id},'description',this.value)" placeholder="• Led migration from... resulting in 40% improvement...">${esc(exp.description)}</textarea>
+    </div>
+    <div id="exp-ai-${exp.id}"></div>
+  </div>`;
+}
+
+function addExperience() {
+  const e = { id: Date.now(), company: '', role: '', start: '', end: '', current: false, location: '', description: '' };
+  data.experience.push(e);
+  document.getElementById('exp-list').insertAdjacentHTML('beforeend', expEntry(e));
+}
+function updateExp(id, key, val) {
+  const e = data.experience.find(x => x.id === id);
+  if (e) { e[key] = val; renderPreview(); }
+}
+function deleteExp(id) {
+  if (!confirm('Delete this experience?')) return;
+  data.experience = data.experience.filter(x => x.id !== id);
+  document.getElementById('exp-' + id)?.remove();
+  renderPreview();
+}
+
+async function aiImproveExp(id) {
+  const e = data.experience.find(x => x.id === id);
+  if (!e) return;
+  const el = document.getElementById('exp-ai-' + id);
+  el.innerHTML = `<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3);padding:8px 0"><div class="spinner spinner-dark"></div>Improving bullets with AI...</div>`;
+  try {
+    const improved = await callClaude(
+      'You are a professional resume writer. Improve the given work experience bullet points to be more impactful, quantified, and ATS-friendly. Use strong action verbs. Return ONLY the improved bullet points, each starting with •. No extra text.',
+      `Role: ${e.role} at ${e.company}\nCurrent description:\n${e.description}`
+    );
+    el.innerHTML = `
+    <div class="ai-result" style="margin-top:8px">
+      <div class="ai-result-header">✨ Improved Bullets</div>
+      <pre style="white-space:pre-wrap;font-family:var(--sans);font-size:13px;line-height:1.7;color:var(--ink-2);margin-bottom:12px">${esc(improved)}</pre>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="applyExpImprovement(${id}, this)">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Apply
+        </button>
+        <button class="btn btn-sm" onclick="this.closest('.ai-result').remove()">Discard</button>
+      </div>
+    </div>`;
+    el._improved = improved;
+  } catch(e) { el.innerHTML = `<p style="color:var(--red);font-size:12px">AI failed. Try again.</p>`; }
+}
+
+function applyExpImprovement(id, btn) {
+  const e = data.experience.find(x => x.id === id);
+  const el = document.getElementById('exp-ai-' + id);
+  const improved = el._improved || btn.closest('.ai-result').querySelector('pre').textContent;
+  if (e) {
+    e.description = improved;
+    const ta = document.querySelector(`#exp-${id} textarea`);
+    if (ta) ta.value = improved;
+    renderPreview();
+    toast('✓ Experience updated');
+    btn.closest('.ai-result').remove();
+  }
+}
+
+// ============================================================
+// EDUCATION SECTION
+// ============================================================
+function education() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Education</div>
+    <div class="section-sub">List your degrees, diplomas, and academic qualifications.</div>
+  </div>
+  <div id="edu-list">
+    ${data.education.map(eduEntry).join('')}
+  </div>
+  <button class="btn" onclick="addEducation()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Education
+  </button>`;
+}
+
+function eduEntry(ed) {
+  return `
+  <div class="entry" id="edu-${ed.id}">
+    <div class="entry-header">
+      <div>
+        <div class="entry-title">${esc(ed.degree||'New Entry')}${ed.field ? ` in ${esc(ed.field)}` : ''}</div>
+        <div class="entry-subtitle">${esc(ed.institution||'')} ${ed.end ? `· ${ed.start}–${ed.end}` : ''}</div>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="deleteEdu(${ed.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Institution *</label><input class="field-input" value="${esc(ed.institution)}" placeholder="IIT Bombay" oninput="updateEdu(${ed.id},'institution',this.value)" /></div>
+      <div class="field"><label class="field-label">Degree *</label><input class="field-input" value="${esc(ed.degree)}" placeholder="B.Tech / MBA / PhD" oninput="updateEdu(${ed.id},'degree',this.value)" /></div>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label class="field-label">Field of Study</label><input class="field-input" value="${esc(ed.field)}" placeholder="Computer Science" oninput="updateEdu(${ed.id},'field',this.value)" /></div>
+      <div class="field"><label class="field-label">Start Year</label><input class="field-input" value="${esc(ed.start)}" placeholder="2014" oninput="updateEdu(${ed.id},'start',this.value)" /></div>
+      <div class="field"><label class="field-label">End Year</label><input class="field-input" value="${esc(ed.end)}" placeholder="2018" oninput="updateEdu(${ed.id},'end',this.value)" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">GPA / Grade</label><input class="field-input" value="${esc(ed.gpa||'')}" placeholder="8.4/10 or First Class" oninput="updateEdu(${ed.id},'gpa',this.value)" /></div>
+    </div>
+    <div class="field"><label class="field-label">Additional Details</label><input class="field-input" value="${esc(ed.description||'')}" placeholder="Specialisation, honours, thesis topic..." oninput="updateEdu(${ed.id},'description',this.value)" /></div>
+  </div>`;
+}
+
+function addEducation() { const e = { id: Date.now(), institution:'',degree:'',field:'',start:'',end:'',gpa:'',description:'' }; data.education.push(e); document.getElementById('edu-list').insertAdjacentHTML('beforeend', eduEntry(e)); }
+function updateEdu(id, key, val) { const e = data.education.find(x => x.id === id); if(e) { e[key]=val; renderPreview(); } }
+function deleteEdu(id) { if(!confirm('Delete this education entry?')) return; data.education=data.education.filter(x=>x.id!==id); document.getElementById('edu-'+id)?.remove(); renderPreview(); }
+
+// ============================================================
+// SKILLS SECTION
+// ============================================================
+function skills() {
+  const cats = ['Technical Skills','Soft Skills','Frameworks & Libraries','Cloud & DevOps','Databases','Tools'];
+  return `
+  <div class="section-header">
+    <div class="section-title">Skills</div>
+    <div class="section-sub">Add skills as chips. Press Enter or comma to add each skill.</div>
+  </div>
+  <div class="card">
+    <div id="skills-chips" class="chip-list">${data.skills.map(s=>`<span class="chip">${esc(s)}<button onclick="removeSkill('${esc(s)}')">×</button></span>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <input class="field-input" id="skill-input" placeholder="Type a skill and press Enter" style="flex:1" onkeydown="skillKeydown(event)" />
+      <button class="btn btn-sm" onclick="addSkillFromInput()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Quick-add by Category</div>
+    <div id="skill-cats" style="display:flex;flex-direction:column;gap:10px">
+      ${cats.map(cat=>`
+      <div>
+        <div style="font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.04em">${cat}</div>
+        <div id="sc-${cat.replace(/\s+/g,'-')}" class="chip-list" style="min-height:28px">
+          <span style="font-size:12px;color:var(--ink-4)" id="sc-loading-${cat.replace(/\s+/g,'-')}">Click to load suggestions...</span>
+        </div>
+        <button class="btn btn-sm btn-ghost" style="margin-top:4px" onclick="loadSkillSuggestions('${cat}', '${cat.replace(/\s+/g,'-')}')">Load AI suggestions</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function initSkillsSection() {}
+
+function skillKeydown(e) {
+  if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addSkillFromInput(); }
+}
+function addSkillFromInput() {
+  const inp = document.getElementById('skill-input');
+  const val = inp.value.replace(/,/g,'').trim();
+  if (val && !data.skills.includes(val)) {
+    data.skills.push(val);
+    const chips = document.getElementById('skills-chips');
+    if (chips) chips.insertAdjacentHTML('beforeend', `<span class="chip">${esc(val)}<button onclick="removeSkill('${esc(val)}')">×</button></span>`);
+    renderPreview();
+  }
+  inp.value = '';
+}
+function removeSkill(s) {
+  data.skills = data.skills.filter(x => x !== s);
+  showSection('skills');
+  renderPreview();
+}
+
+async function loadSkillSuggestions(category, id) {
+  const el = document.getElementById('sc-' + id);
+  const loadingEl = document.getElementById('sc-loading-' + id);
+  if (loadingEl) loadingEl.textContent = 'Loading...';
+  try {
+    const text = await callClaude(
+      'You are a career expert. Return ONLY a JSON array of 8 relevant skill strings for the given category and job role. No explanations, no markdown.',
+      `Category: ${category}\nJob Role: ${data.jobTitle || 'Software Engineer'}\nExisting skills: ${data.skills.join(', ')}`
+    );
+    const suggestions = parseJSON(text);
+    el.innerHTML = suggestions.map(s => `
+      <span class="chip chip-gray" style="cursor:pointer" onclick="addSuggestedSkill('${esc(s)}', this)">${esc(s)}</span>
+    `).join('');
+  } catch(e) { if (loadingEl) loadingEl.textContent = 'Failed to load. Try again.'; }
+}
+
+function addSuggestedSkill(s, el) {
+  if (!data.skills.includes(s)) {
+    data.skills.push(s);
+    const chips = document.getElementById('skills-chips');
+    if (chips) chips.insertAdjacentHTML('beforeend', `<span class="chip">${esc(s)}<button onclick="removeSkill('${esc(s)}')">×</button></span>`);
+    renderPreview();
+  }
+  el.style.opacity = '0.4';
+  el.style.pointerEvents = 'none';
+  toast('✓ Added: ' + s);
+}
+
+// ============================================================
+// LANGUAGES
+// ============================================================
+function languages() {
+  const levels = ['Native','C2 – Mastery','C1 – Advanced','B2 – Upper Intermediate','B1 – Intermediate','A2 – Elementary','A1 – Beginner'];
+  return `
+  <div class="section-header">
+    <div class="section-title">Languages</div>
+    <div class="section-sub">List all languages you speak using CEFR levels (European standard).</div>
+  </div>
+  <div class="card">
+    <div id="lang-list">
+      ${data.languages.map(l => `
+      <div class="entry" id="lang-${l.id}" style="margin-bottom:10px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="field-input" value="${esc(l.language)}" placeholder="English" oninput="updateLang(${l.id},'language',this.value)" style="flex:2" />
+          <select class="field-input" onchange="updateLang(${l.id},'level',this.value)" style="flex:2">
+            ${levels.map(lv => `<option ${l.level===lv||l.level===lv.split(' ')[0]?'selected':''}>${lv}</option>`).join('')}
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="deleteLang(${l.id})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <button class="btn" onclick="addLanguage()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Language
+    </button>
+  </div>`;
+}
+
+function addLanguage() { const l = { id: Date.now(), language: '', level: 'B2' }; data.languages.push(l); showSection('languages'); }
+function updateLang(id, key, val) { const l = data.languages.find(x => x.id === id); if(l) { l[key]=val; renderPreview(); } }
+function deleteLang(id) { data.languages = data.languages.filter(x => x.id !== id); showSection('languages'); }
+
+// ============================================================
+// PROJECTS
+// ============================================================
+function projects() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Projects</div>
+    <div class="section-sub">Personal, open-source, or academic projects that demonstrate your skills.</div>
+  </div>
+  <div id="proj-list">
+    ${data.projects.map(projEntry).join('')}
+  </div>
+  <button class="btn" onclick="addProject()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Project
+  </button>`;
+}
+
+function projEntry(p) {
+  return `
+  <div class="entry" id="proj-${p.id}">
+    <div class="entry-header">
+      <div><div class="entry-title">${esc(p.name||'New Project')}</div><div class="entry-subtitle">${esc(p.tech||'')}</div></div>
+      <button class="btn btn-sm btn-danger" onclick="deleteProj(${p.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Project Name *</label><input class="field-input" value="${esc(p.name)}" placeholder="My Project" oninput="updateProj(${p.id},'name',this.value)" /></div>
+      <div class="field"><label class="field-label">URL</label><input class="field-input" value="${esc(p.url||'')}" placeholder="github.com/yourname/project" oninput="updateProj(${p.id},'url',this.value)" /></div>
+    </div>
+    <div class="field"><label class="field-label">Technologies Used</label><input class="field-input" value="${esc(p.tech||'')}" placeholder="React, Node.js, PostgreSQL" oninput="updateProj(${p.id},'tech',this.value)" /></div>
+    <div class="field"><label class="field-label">Description</label><textarea class="field-input" rows="3" oninput="updateProj(${p.id},'description',this.value)" placeholder="What you built, the problem it solves, impact...">${esc(p.description)}</textarea></div>
+  </div>`;
+}
+
+function addProject() { const p={id:Date.now(),name:'',url:'',tech:'',description:''}; data.projects.push(p); document.getElementById('proj-list').insertAdjacentHTML('beforeend',projEntry(p)); }
+function updateProj(id,key,val) { const p=data.projects.find(x=>x.id===id); if(p){p[key]=val;renderPreview();} }
+function deleteProj(id) { if(!confirm('Delete?'))return; data.projects=data.projects.filter(x=>x.id!==id); document.getElementById('proj-'+id)?.remove(); renderPreview(); }
+
+// ============================================================
+// CERTIFICATIONS
+// ============================================================
+function certifications() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Certifications</div>
+    <div class="section-sub">Professional certifications, licences, and accreditations.</div>
+  </div>
+  <div id="cert-list">
+    ${data.certifications.map(certEntry).join('')}
+  </div>
+  <button class="btn" onclick="addCert()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Certification
+  </button>`;
+}
+
+function certEntry(c) {
+  return `
+  <div class="entry" id="cert-${c.id}">
+    <div class="entry-header">
+      <div><div class="entry-title">${esc(c.name||'New Certification')}</div><div class="entry-subtitle">${esc(c.issuer||'')} ${c.year?'· '+c.year:''}</div></div>
+      <button class="btn btn-sm btn-danger" onclick="deleteCert(${c.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Certification Name *</label><input class="field-input" value="${esc(c.name)}" placeholder="AWS Solutions Architect" oninput="updateCert(${c.id},'name',this.value)" /></div>
+      <div class="field"><label class="field-label">Issuing Organisation *</label><input class="field-input" value="${esc(c.issuer)}" placeholder="Amazon Web Services" oninput="updateCert(${c.id},'issuer',this.value)" /></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Year</label><input class="field-input" value="${esc(c.year||'')}" placeholder="2023" oninput="updateCert(${c.id},'year',this.value)" /></div>
+      <div class="field"><label class="field-label">Credential ID</label><input class="field-input" value="${esc(c.credentialId||'')}" placeholder="AWS-SAA-12345" oninput="updateCert(${c.id},'credentialId',this.value)" /></div>
+    </div>
+  </div>`;
+}
+
+function addCert() { const c={id:Date.now(),name:'',issuer:'',year:'',credentialId:''}; data.certifications.push(c); document.getElementById('cert-list').insertAdjacentHTML('beforeend',certEntry(c)); }
+function updateCert(id,key,val) { const c=data.certifications.find(x=>x.id===id); if(c){c[key]=val;renderPreview();} }
+function deleteCert(id) { if(!confirm('Delete?'))return; data.certifications=data.certifications.filter(x=>x.id!==id); document.getElementById('cert-'+id)?.remove(); renderPreview(); }
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+function achievements() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Achievements & Awards</div>
+    <div class="section-sub">Awards, recognitions, honours, and notable accomplishments.</div>
+  </div>
+  <div id="ach-list">
+    ${data.achievements.map(achEntry).join('')}
+  </div>
+  <button class="btn" onclick="addAch()">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Achievement
+  </button>`;
+}
+
+function achEntry(a) {
+  return `
+  <div class="entry" id="ach-${a.id}">
+    <div class="entry-header">
+      <div><div class="entry-title">${esc(a.title||'New Achievement')}</div><div class="entry-subtitle">${esc(a.org||'')} ${a.year?'· '+a.year:''}</div></div>
+      <button class="btn btn-sm btn-danger" onclick="deleteAch(${a.id})">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+    <div class="grid-3">
+      <div class="field"><label class="field-label">Title *</label><input class="field-input" value="${esc(a.title)}" placeholder="Best Engineer Award" oninput="updateAch(${a.id},'title',this.value)" /></div>
+      <div class="field"><label class="field-label">Organisation</label><input class="field-input" value="${esc(a.org||'')}" placeholder="Infosys" oninput="updateAch(${a.id},'org',this.value)" /></div>
+      <div class="field"><label class="field-label">Year</label><input class="field-input" value="${esc(a.year||'')}" placeholder="2023" oninput="updateAch(${a.id},'year',this.value)" /></div>
+    </div>
+    <div class="field"><label class="field-label">Description</label><textarea class="field-input" rows="2" oninput="updateAch(${a.id},'description',this.value)" placeholder="Brief description of the achievement...">${esc(a.description||'')}</textarea></div>
+  </div>`;
+}
+
+function addAch() { const a={id:Date.now(),title:'',org:'',year:'',description:''}; data.achievements.push(a); document.getElementById('ach-list').insertAdjacentHTML('beforeend',achEntry(a)); }
+function updateAch(id,key,val) { const a=data.achievements.find(x=>x.id===id); if(a){a[key]=val;renderPreview();} }
+function deleteAch(id) { if(!confirm('Delete?'))return; data.achievements=data.achievements.filter(x=>x.id!==id); document.getElementById('ach-'+id)?.remove(); renderPreview(); }
+
+// ============================================================
+// AI TAILORING SECTION
+// ============================================================
+function tailoring() {
+  return `
+  <div class="section-header">
+    <div class="section-title">AI Job Tailoring</div>
+    <div class="section-sub">Paste any job description to get a custom-tailored resume version.</div>
+  </div>
+  <div class="ai-banner">
+    <div class="ai-banner-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    <div>
+      <div class="ai-banner-title">Smart ATS Tailoring</div>
+      <div class="ai-banner-desc">The AI analyses the job description, rewrites your summary to match the role, aligns your skill section with JD keywords, and identifies gaps — without fabricating any experience.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label class="field-label">Job Description *</label>
+      <textarea class="field-input" id="jd-input" rows="10" placeholder="Paste the full job description here — including role overview, responsibilities, and requirements..."></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Target Company (optional)</label>
+      <input class="field-input" id="jd-company" placeholder="Google, Stripe, Razorpay..." />
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn btn-primary" onclick="runAITailoring()">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Tailor My Resume
+      </button>
+      <button class="btn" onclick="document.getElementById('jd-input').value='';document.getElementById('tailoring-result').innerHTML=''">Clear</button>
+    </div>
+  </div>
+  <div id="tailoring-result"></div>`;
+}
+
+async function runAITailoring() {
+  const jd = document.getElementById('jd-input')?.value || '';
+  const company = document.getElementById('jd-company')?.value || '';
+  if (!jd.trim()) { toast('Please paste a job description first'); return; }
+
+  const resultEl = document.getElementById('tailoring-result');
+  resultEl.innerHTML = `
+  <div class="card" style="text-align:center;padding:32px">
+    <div class="spinner spinner-dark" style="width:24px;height:24px;margin:0 auto 14px"></div>
+    <p style="font-size:14px;font-weight:500;color:var(--ink)">Analysing job description...</p>
+    <p style="font-size:13px;color:var(--ink-3);margin-top:4px">Identifying keywords, skills, and requirements</p>
+    <div class="progress-track" style="margin-top:16px"><div class="progress-fill" id="tailor-progress" style="width:20%;background:var(--accent)"></div></div>
+  </div>`;
+
+  const setProgress = pct => { const el = document.getElementById('tailor-progress'); if(el) el.style.width = pct + '%'; };
+
+  try {
+    setProgress(35);
+    const profileStr = JSON.stringify({
+      fullName: data.fullName, jobTitle: data.jobTitle, summary: data.summary,
+      experience: data.experience.map(e => ({ role: e.role, company: e.company, description: e.description })),
+      skills: data.skills, projects: data.projects.map(p => p.description)
+    });
+
+    setProgress(60);
+    const text = await callClaude(
+      `You are a world-class resume writer and ATS expert. Given a candidate profile and job description, produce a tailored resume optimisation. Return ONLY valid JSON with these exact keys:
+{
+  "summary": "rewritten 3-sentence professional summary targeting this specific role",
+  "jobTitle": "suggested title based on JD",
+  "tailoredSkills": ["skill1","skill2",...], // candidate skills that match JD
+  "missingKeywords": ["kw1","kw2",...], // important JD keywords not in candidate skills
+  "highlights": ["point1","point2","point3"], // 3 key reasons candidate is a fit
+  "gaps": ["gap1","gap2"], // honest gaps between candidate and JD
+  "keywordMatch": 72, // estimated keyword match percentage (integer)
+  "improvedBullets": { "role_company": "improved bullet points string" } // only for most relevant experience
+}
+Keep summary natural, no fabrication. missingKeywords max 6.`,
+      `CANDIDATE:\n${profileStr}\n\nJOB DESCRIPTION:\n${jd}\n\nTARGET COMPANY: ${company||'Not specified'}`
+    , 1500);
+
+    setProgress(90);
+    const result = parseJSON(text);
+    setProgress(100);
+
+    resultEl.innerHTML = `
+    <div class="ai-result fade-in">
+      <div class="ai-result-header">
+        <svg style="width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Tailoring Results
+        <span class="badge badge-purple" style="margin-left:auto">${result.keywordMatch||0}% keyword match</span>
+      </div>
+
+      <div class="field" style="margin-bottom:16px">
+        <div class="field-label" style="margin-bottom:6px">Rewritten Summary</div>
+        <div style="font-size:13.5px;line-height:1.7;color:var(--ink-2);padding:12px;background:var(--bg);border-radius:var(--radius-md);border:1px solid var(--border)">${esc(result.summary||'')}</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px">
+        <div>
+          <div class="field-label" style="margin-bottom:6px">✅ Matched Skills</div>
+          <div class="chip-list">
+            ${(result.tailoredSkills||[]).map(s=>`<span class="badge badge-green" style="margin:2px">${esc(s)}</span>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="field-label" style="margin-bottom:6px">⚠️ Missing Keywords</div>
+          <div class="chip-list">
+            ${(result.missingKeywords||[]).map(s=>`<span class="badge badge-amber" style="margin:2px">${esc(s)}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      ${result.highlights?.length ? `
+      <div style="margin-bottom:16px">
+        <div class="field-label" style="margin-bottom:6px">🎯 Why You're a Fit</div>
+        ${result.highlights.map(h=>`<div style="display:flex;gap:8px;font-size:13px;color:var(--ink-2);margin-bottom:6px"><span style="color:var(--green);flex-shrink:0">●</span>${esc(h)}</div>`).join('')}
+      </div>` : ''}
+
+      ${result.gaps?.length ? `
+      <div style="margin-bottom:16px">
+        <div class="field-label" style="margin-bottom:6px">📋 Gaps to Address</div>
+        ${result.gaps.map(g=>`<div style="display:flex;gap:8px;font-size:13px;color:var(--ink-3);margin-bottom:6px"><span style="color:var(--amber);flex-shrink:0">●</span>${esc(g)}</div>`).join('')}
+      </div>` : ''}
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border)">
+        <button class="btn btn-primary btn-sm" onclick="applyTailoring(${JSON.stringify(result||{}).replace(/"/g,'&quot;')})">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Apply to Resume
+        </button>
+        <button class="btn btn-sm" onclick="showSection('preview')">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Preview Result
+        </button>
+      </div>
+    </div>`;
+
+    // Store result for apply
+    window._tailorResult = result;
+  } catch(e) {
+    console.error(e);
+    resultEl.innerHTML = `<div class="card"><p style="color:var(--red);font-size:14px">⚠️ AI request failed. Please check your internet connection and try again.</p></div>`;
+  }
+}
+
+function applyTailoring(resultStr) {
+  const result = typeof resultStr === 'string' ? JSON.parse(resultStr.replace(/&quot;/g,'"')) : (window._tailorResult || {});
+  if (result.summary) data.summary = result.summary;
+  if (result.jobTitle) data.jobTitle = result.jobTitle;
+  if (result.tailoredSkills) {
+    result.tailoredSkills.forEach(s => { if (!data.skills.includes(s)) data.skills.push(s); });
+  }
+  renderPreview();
+  saveData();
+  toast('✓ Tailoring applied! Your resume has been updated.');
+  showSection('preview');
+}
+
+// ============================================================
+// ATS SCORE SECTION
+// ============================================================
+function ats() {
+  return `
+  <div class="section-header">
+    <div class="section-title">ATS Score Checker</div>
+    <div class="section-sub">Analyse your resume's compatibility with Applicant Tracking Systems.</div>
+  </div>
+  <div class="ai-banner">
+    <div class="ai-banner-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+    <div>
+      <div class="ai-banner-title">ATS Compatibility Analysis</div>
+      <div class="ai-banner-desc">Over 75% of resumes are filtered out by ATS before a human ever reads them. This analysis helps you beat the bots.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field">
+      <label class="field-label">Job Description (optional — for targeted analysis)</label>
+      <textarea class="field-input" id="ats-jd" rows="5" placeholder="Paste a job description for more accurate keyword analysis (optional)"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="runATSAnalysis()">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Run ATS Analysis
+    </button>
+  </div>
+  <div id="ats-result"></div>`;
+}
+
+async function runATSAnalysis() {
+  const jd = document.getElementById('ats-jd')?.value || '';
+  const el = document.getElementById('ats-result');
+  el.innerHTML = `<div class="card" style="text-align:center;padding:32px"><div class="spinner spinner-dark" style="width:24px;height:24px;margin:0 auto 14px"></div><p style="font-size:14px;color:var(--ink)">Running ATS analysis...</p></div>`;
+  try {
+    const profileStr = JSON.stringify({
+      summary: data.summary,
+      experience: data.experience.map(e=>({role:e.role,company:e.company,description:e.description})),
+      skills: data.skills,
+      education: data.education.map(e=>({degree:e.degree,institution:e.institution})),
+      certifications: data.certifications.map(c=>c.name)
+    });
+    const text = await callClaude(
+      `You are an ATS (Applicant Tracking System) specialist. Analyse the resume and return ONLY valid JSON:
+{
+  "score": 78, // integer 0-100
+  "breakdown": { "keywords": 70, "formatting": 85, "completeness": 80, "readability": 75, "quantification": 65 },
+  "strengths": ["strength1", "strength2", "strength3"],
+  "improvements": ["fix1", "fix2", "fix3", "fix4"],
+  "missingElements": ["element1", "element2"],
+  "verdict": "One-sentence assessment",
+  "passRate": 72 // estimated % chance of passing ATS
+}`,
+      `Resume:\n${profileStr}\n\nJob Description:\n${jd||'(not provided — give general ATS analysis)'}`
+    );
+    const result = parseJSON(text);
+
+    const score = result.score || 0;
+    const scoreColor = score >= 80 ? '#16A34A' : score >= 60 ? '#D97706' : '#DC2626';
+    const circumference = 2 * Math.PI * 40;
+    const offset = circumference - (score / 100) * circumference;
+
+    el.innerHTML = `
+    <div class="ai-result fade-in">
+      <div style="display:flex;gap:24px;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap">
+        <div style="text-align:center">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--bg-sunken)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="${scoreColor}" stroke-width="8"
+              stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+              stroke-linecap="round" transform="rotate(-90 50 50)"
+              style="transition:stroke-dashoffset 1s ease"/>
+            <text x="50" y="50" text-anchor="middle" dominant-baseline="middle" fill="${scoreColor}" font-size="22" font-weight="600" font-family="DM Sans">${score}</text>
+            <text x="50" y="68" text-anchor="middle" fill="#888" font-size="9" font-family="DM Sans">ATS SCORE</text>
+          </svg>
+          <div style="font-size:13px;color:var(--ink-3);margin-top:4px">${result.passRate||0}% pass rate</div>
+        </div>
+        <div style="flex:1;min-width:200px">
+          <p style="font-size:14px;color:var(--ink-2);margin-bottom:14px;line-height:1.6">${esc(result.verdict||'')}</p>
+          ${Object.entries(result.breakdown||{}).map(([k,v]) => {
+            const c = v>=80?'#16A34A':v>=60?'#D97706':'#DC2626';
+            return `<div style="margin-bottom:8px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+                <span style="text-transform:capitalize;color:var(--ink-2)">${k}</span>
+                <span style="font-weight:600;color:${c}">${v}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${v}%;background:${c}"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:12px">
+        <div style="background:var(--green-bg);border:1px solid rgba(22,163,74,0.2);border-radius:var(--radius-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">✓ Strengths</div>
+          ${(result.strengths||[]).map(s=>`<p style="font-size:13px;color:#166534;margin-bottom:5px">• ${esc(s)}</p>`).join('')}
+        </div>
+        <div style="background:var(--amber-bg);border:1px solid rgba(217,119,6,0.2);border-radius:var(--radius-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">⚠ To Improve</div>
+          ${(result.improvements||[]).map(s=>`<p style="font-size:13px;color:#92400E;margin-bottom:5px">• ${esc(s)}</p>`).join('')}
+        </div>
+      </div>
+
+      ${result.missingElements?.length ? `
+      <div style="margin-top:12px;background:var(--red-bg);border:1px solid rgba(220,38,38,0.2);border-radius:var(--radius-md);padding:14px">
+        <div style="font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px">⛔ Missing Elements</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${result.missingElements.map(s=>`<span class="badge badge-red">${esc(s)}</span>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>`;
+  } catch(e) {
+    console.error(e);
+    el.innerHTML = `<div class="card"><p style="color:var(--red);font-size:14px">Analysis failed. Please try again.</p></div>`;
+  }
+}
+
+// ============================================================
+// COVER LETTER SECTION
+// ============================================================
+function coverletter() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Cover Letter Generator</div>
+    <div class="section-sub">Generate a professional, personalised cover letter in seconds.</div>
+  </div>
+  <div class="ai-banner">
+    <div class="ai-banner-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+    <div>
+      <div class="ai-banner-title">Personalised Cover Letters</div>
+      <div class="ai-banner-desc">Each cover letter is tailored to the specific company and role — highlighting your most relevant experience and showing genuine enthusiasm for the position.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Target Company *</label><input class="field-input" id="cl-company" placeholder="Google, Stripe, Razorpay..." /></div>
+      <div class="field"><label class="field-label">Role *</label><input class="field-input" id="cl-role" placeholder="Senior Software Engineer" /></div>
+    </div>
+    <div class="field"><label class="field-label">Job Description (paste for best results)</label><textarea class="field-input" id="cl-jd" rows="5" placeholder="Paste the job description..."></textarea></div>
+    <div class="field"><label class="field-label">Tone</label>
+      <select class="field-input" id="cl-tone">
+        <option value="professional">Professional</option>
+        <option value="enthusiastic">Enthusiastic</option>
+        <option value="concise">Concise & Direct</option>
+        <option value="storytelling">Story-driven</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="generateCoverLetter()">
+      <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Generate Cover Letter
+    </button>
+  </div>
+  <div id="cl-result"></div>`;
+}
+
+async function generateCoverLetter() {
+  const company = document.getElementById('cl-company')?.value || '';
+  const role = document.getElementById('cl-role')?.value || data.jobTitle;
+  const jd = document.getElementById('cl-jd')?.value || '';
+  const tone = document.getElementById('cl-tone')?.value || 'professional';
+  const el = document.getElementById('cl-result');
+
+  if (!company) { toast('Please enter the target company name'); return; }
+
+  el.innerHTML = `<div class="card" style="text-align:center;padding:32px"><div class="spinner spinner-dark" style="width:24px;height:24px;margin:0 auto 14px"></div><p style="font-size:14px;color:var(--ink)">Writing your cover letter...</p></div>`;
+
+  try {
+    const profileStr = JSON.stringify({
+      fullName: data.fullName, jobTitle: data.jobTitle, summary: data.summary,
+      experience: data.experience.slice(0,2).map(e=>({role:e.role,company:e.company,description:e.description.slice(0,300)})),
+      skills: data.skills.slice(0,10)
+    });
+    const letter = await callClaude(
+      `You are an expert cover letter writer. Write a compelling, genuine cover letter. Tone: ${tone}. Use 3-4 paragraphs: opening hook, relevant experience, why this company, call to action. Do NOT use generic phrases like "I am writing to express my interest". Make it feel personal and human. Return ONLY the letter text, no subject line, no signature lines beyond "Sincerely, [Name]".`,
+      `Candidate: ${profileStr}\nTarget Company: ${company}\nRole: ${role}\nJob Description: ${jd||'Not provided'}`
+    , 1200);
+
+    el.innerHTML = `
+    <div class="card fade-in">
+      <div class="card-title">
+        <svg style="width:16px;height:16px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+        Cover Letter — ${esc(company)}, ${esc(role)}
+        <div class="card-controls">
+          <button class="btn btn-sm" onclick="copyToClipboard(this)">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+      <div class="cover-letter-output" id="cl-output">${esc(letter)}</div>
+    </div>`;
+    window._coverLetterText = letter;
+  } catch(e) {
+    el.innerHTML = `<div class="card"><p style="color:var(--red)">Generation failed. Please try again.</p></div>`;
+  }
+}
+
+function copyToClipboard(btn) {
+  const text = window._coverLetterText || document.getElementById('cl-output')?.textContent || '';
+  navigator.clipboard.writeText(text).then(() => { toast('✓ Copied to clipboard'); });
+}
+
+// ============================================================
+// INTERVIEW PREP SECTION
+// ============================================================
+function interview() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Interview Preparation</div>
+    <div class="section-sub">AI-generated interview questions tailored to your profile and target role.</div>
+  </div>
+  <div class="card">
+    <div class="grid-2">
+      <div class="field"><label class="field-label">Target Role</label><input class="field-input" id="iv-role" value="${esc(data.jobTitle)}" placeholder="Senior Software Engineer" /></div>
+      <div class="field"><label class="field-label">Company (optional)</label><input class="field-input" id="iv-company" placeholder="Google, Amazon..." /></div>
+    </div>
+    <div class="field"><label class="field-label">Question Types</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+        ${['Behavioural (STAR)','Technical','System Design','Role-Specific','Culture Fit','Situational'].map(t=>
+          `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+            <input type="checkbox" class="iv-type" value="${t}" checked style="width:auto" /> ${t}
+          </label>`
+        ).join('')}
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="generateInterviewQuestions()">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Generate Questions
+    </button>
+  </div>
+  <div id="iv-result"></div>`;
+}
+
+async function generateInterviewQuestions() {
+  const role = document.getElementById('iv-role')?.value || data.jobTitle;
+  const company = document.getElementById('iv-company')?.value || '';
+  const types = [...document.querySelectorAll('.iv-type:checked')].map(el=>el.value).join(', ');
+  const el = document.getElementById('iv-result');
+
+  el.innerHTML = `<div class="card" style="text-align:center;padding:32px"><div class="spinner spinner-dark" style="width:24px;height:24px;margin:0 auto 14px"></div><p style="font-size:14px;color:var(--ink)">Generating questions...</p></div>`;
+
+  try {
+    const text = await callClaude(
+      `You are an expert interview coach. Generate tailored interview questions. Return ONLY valid JSON array: [{"question":"...","category":"Behavioural|Technical|System Design|Role-Specific|Culture Fit|Situational","hint":"brief tip on how to answer"},...]. Generate 12-15 questions spread across the requested types.`,
+      `Role: ${role}\nCompany: ${company||'general'}\nQuestion types: ${types}\nCandidate skills: ${data.skills.join(', ')}\nExperience: ${data.experience.map(e=>e.role+' at '+e.company).join(', ')}`
+    , 1500);
+
+    const questions = parseJSON(text);
+    const catColors = { 'Behavioural': 'badge-purple', 'Technical': 'badge-blue', 'System Design': 'badge-amber', 'Role-Specific': 'badge-teal', 'Culture Fit': 'badge-green', 'Situational': 'badge-gray' };
+
+    el.innerHTML = `
+    <div class="fade-in">
+      <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px">${questions.length} Interview Questions</div>
+      ${questions.map((q, i) => `
+      <div class="question-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px">
+          <div class="question-text">${i+1}. ${esc(q.question)}</div>
+          <span class="badge ${catColors[q.category]||'badge-gray'} question-category" style="white-space:nowrap;flex-shrink:0">${esc(q.category)}</span>
+        </div>
+        <p style="font-size:12px;color:var(--ink-3);line-height:1.5">💡 ${esc(q.hint)}</p>
+      </div>`).join('')}
+      <button class="btn btn-sm" onclick="generateInterviewQuestions()" style="margin-top:8px">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Regenerate
+      </button>
+    </div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="card"><p style="color:var(--red)">Failed to generate questions. Please try again.</p></div>`;
+  }
+}
+
+// ============================================================
+// JOB TRACKER SECTION
+// ============================================================
+function tracker() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Job Application Tracker</div>
+    <div class="section-sub">Track all your applications from wishlist to offer.</div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <button class="btn btn-primary btn-sm" onclick="addJobApp()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Application
+    </button>
+  </div>
+  <div class="tracker-cols" id="tracker-board">
+    ${['wishlist','applied','interview','offer'].map(col => `
+    <div class="tracker-col">
+      <div class="tracker-col-header">
+        <span>${col.charAt(0).toUpperCase()+col.slice(1)}</span>
+        <span class="badge badge-gray" style="font-size:10px">${(jobApplications[col]||[]).length}</span>
+      </div>
+      <div id="col-${col}">
+        ${(jobApplications[col]||[]).map(app => `
+        <div class="tracker-card" onclick="editJobApp('${app.id}')">
+          <div class="tracker-company">${esc(app.company)}</div>
+          <div class="tracker-role">${esc(app.role)}</div>
+          ${app.salary?`<div class="tracker-date" style="color:var(--green)">${esc(app.salary)}</div>`:''}
+          <div class="tracker-date">${app.date||''}</div>
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function initTracker() {}
+
+function addJobApp() {
+  const company = prompt('Company name:');
+  if (!company) return;
+  const role = prompt('Role:', data.jobTitle || '');
+  const stage = prompt('Stage (wishlist/applied/interview/offer):', 'applied');
+  if (!['wishlist','applied','interview','offer'].includes(stage)) { toast('Invalid stage'); return; }
+  const app = { id: uid(), company, role: role||'', date: new Date().toLocaleDateString(), salary: '', url: '' };
+  if (!jobApplications[stage]) jobApplications[stage] = [];
+  jobApplications[stage].push(app);
+  saveData();
+  showSection('tracker');
+}
+
+function editJobApp(id) {
+  const allApps = Object.values(jobApplications).flat();
+  const app = allApps.find(a => a.id === id);
+  if (!app) return;
+  const newStage = prompt(`Move to stage (wishlist/applied/interview/offer):`, Object.keys(jobApplications).find(k=>(jobApplications[k]||[]).some(a=>a.id===id))||'applied');
+  if (!newStage || !['wishlist','applied','interview','offer'].includes(newStage)) return;
+  Object.keys(jobApplications).forEach(k => { jobApplications[k] = (jobApplications[k]||[]).filter(a=>a.id!==id); });
+  if (!jobApplications[newStage]) jobApplications[newStage] = [];
+  jobApplications[newStage].push(app);
+  saveData();
+  showSection('tracker');
+}
+
+// ============================================================
+// VERSIONS SECTION
+// ============================================================
+function versionsSection() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Resume Versions</div>
+    <div class="section-sub">Save and restore different versions of your resume (e.g. for different roles).</div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <button class="btn btn-primary btn-sm" onclick="saveVersion()">
+      <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      Save Current Version
+    </button>
+  </div>
+  ${versions.length === 0 ? `
+  <div class="empty-state" style="padding:48px 20px">
+    <div class="empty-state-icon">📁</div>
+    <p style="font-size:14px;font-weight:500;margin-bottom:4px">No versions saved</p>
+    <p>Click "Save Current Version" to save a snapshot of your resume.</p>
+  </div>` :
+  versions.map(v => `
+  <div class="version-item">
+    <div class="version-dot"></div>
+    <div class="version-info">
+      <div class="version-name">${esc(v.name)}</div>
+      <div class="version-date">${v.date}</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-sm" onclick="restoreVersion('${v.id}')">
+        <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Restore
+      </button>
+      <button class="btn btn-sm btn-danger" onclick="deleteVersion('${v.id}')">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+  </div>`).join('')}`;
+}
+
+function restoreVersion(id) {
+  const v = versions.find(x => x.id === id);
+  if (!v) return;
+  if (!confirm(`Restore "${v.name}"? Your current resume will be overwritten.`)) return;
+  data = JSON.parse(JSON.stringify(v.snapshot));
+  saveData();
+  toast('✓ Restored: ' + v.name);
+  showSection('dashboard');
+}
+
+function deleteVersion(id) {
+  if (!confirm('Delete this version?')) return;
+  versions = versions.filter(x => x.id !== id);
+  localStorage.setItem('resumeai_versions', JSON.stringify(versions));
+  showSection('versions');
+}
+
+// ============================================================
+// PREVIEW & EXPORT SECTION
+// ============================================================
+function preview() {
+  return `
+  <div class="section-header">
+    <div class="section-title">Preview & Export</div>
+    <div class="section-sub">Choose a template and export your resume as PDF.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Choose Template</div>
+    <div class="template-grid">
+      ${[
+        ['europass','Europass','#185FA5','#1a56db'],
+        ['minimal','Minimal ATS','#374151','#374151'],
+        ['modern','Modern','#5B3FDE','#7C63E8'],
+        ['creative','Creative','#0F766E','#14B8A6'],
+        ['academic','Academic','#7C3AED','#8B5CF6'],
+        ['technical','Technical','#92400E','#D97706'],
+      ].map(([id,name,color,accent]) => `
+      <div class="template-card ${currentTemplate===id?'selected':''}" onclick="selectTemplate('${id}')">
+        <div class="template-thumb" style="background:${color}15">
+          <div style="width:35%;background:${color};height:100%;display:flex;flex-direction:column;padding:8px;gap:3px">
+            <div style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,0.3)"></div>
+            <div style="height:4px;background:rgba(255,255,255,0.4);border-radius:2px;width:80%"></div>
+            <div style="height:3px;background:rgba(255,255,255,0.25);border-radius:2px;width:60%"></div>
+            <div style="height:3px;background:rgba(255,255,255,0.25);border-radius:2px;width:70%"></div>
+          </div>
+          <div style="flex:1;padding:8px;display:flex;flex-direction:column;gap:4px;padding-top:10px">
+            <div style="height:5px;background:${color};border-radius:2px;width:60%"></div>
+            <div style="height:3px;background:${color}55;border-radius:2px;width:90%"></div>
+            <div style="height:3px;background:${color}33;border-radius:2px;width:75%"></div>
+            <div style="height:3px;background:${color}33;border-radius:2px;width:80%"></div>
+          </div>
+        </div>
+        <div class="template-name">${name}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Export Options</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <button class="btn btn-primary" onclick="printResume()">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print / Save as PDF
+      </button>
+      <button class="btn" onclick="copyJSONData()">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy Resume Data (JSON)
+      </button>
+    </div>
+    <p style="font-size:12px;color:var(--ink-4);margin-top:10px">For PDF export: click Print → change destination to "Save as PDF" → Save</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Full Preview</div>
+    <div style="border:1px solid var(--border);border-radius:var(--radius-md);overflow:hidden">
+      <div id="full-preview-target">${buildResumeHTML(data, currentTemplate)}</div>
+    </div>
+  </div>`;
+}
+
+function selectTemplate(id) {
+  currentTemplate = id;
+  document.getElementById('preview-template-select').value = id;
+  renderPreview();
+  showSection('preview');
+}
+
+function copyJSONData() {
+  navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(() => toast('✓ Resume data copied as JSON'));
+}
+
+function printResume() {
+  const html = buildResumeHTML(data, currentTemplate);
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<title>${data.fullName||'Resume'} - Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; }
+  @page { size: A4; margin: 0; }
+  @media print { body { margin: 0; } }
+</style>
+</head><body>${html}</body></html>`);
+  win.document.close();
+  win.onload = () => { win.focus(); win.print(); };
+}
+
+// ============================================================
+// RESUME HTML BUILDER
+// ============================================================
+function buildResumeHTML(d, template) {
+  const templates = {
+    europass: buildEuropass,
+    minimal: buildMinimal,
+    modern: buildModern,
+    creative: buildCreative,
+    academic: buildAcademic,
+    technical: buildTechnical,
+  };
+  return (templates[template] || buildEuropass)(d);
+}
+
+const resumeBase = `font-family:'DM Sans',system-ui,sans-serif;font-size:9.5px;line-height:1.5;color:#111;background:#fff;width:794px;min-height:1123px;`;
+
+function avatar(name, color, size=52) {
+  const initials = (name||'?').split(' ').map(n=>n[0]||'').join('').slice(0,2).toUpperCase();
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:${Math.round(size*0.33)}px;font-weight:600;color:#fff;flex-shrink:0">${initials}</div>`;
+}
+
+function buildEuropass(d) {
+  const color = '#1a56db';
+  const lines = (text) => (text||'').split('\n').map(l => `<div style="margin-bottom:1px">${l}</div>`).join('');
+  return `<div style="${resumeBase}display:flex;">
+  <div style="width:200px;flex-shrink:0;background:${color};color:#fff;padding:22px 16px;min-height:1123px">
+    <div style="margin-bottom:16px;text-align:center">${avatar(d.fullName, color, 60)}</div>
+    <div style="font-size:13px;font-weight:600;line-height:1.3;margin-bottom:4px;text-align:center">${esc(d.fullName)}</div>
+    <div style="font-size:9px;opacity:0.8;text-align:center;margin-bottom:18px">${esc(d.jobTitle)}</div>
+    <div style="font-size:8px;text-transform:uppercase;letter-spacing:0.07em;opacity:0.6;margin-bottom:7px;font-weight:600">Contact</div>
+    ${[d.email,d.phone,d.location,d.linkedin,d.github].filter(Boolean).map(c=>`<div style="font-size:8.5px;margin-bottom:4px;opacity:0.9;word-break:break-all">${esc(c)}</div>`).join('')}
+    ${d.skills.length?`<div style="font-size:8px;text-transform:uppercase;letter-spacing:0.07em;opacity:0.6;margin-top:16px;margin-bottom:8px;font-weight:600">Skills</div><div style="display:flex;flex-wrap:wrap;gap:3px">${d.skills.map(s=>`<span style="background:rgba(255,255,255,0.15);border-radius:3px;padding:2px 6px;font-size:8px">${esc(s)}</span>`).join('')}</div>`:''}
+    ${d.languages.length?`<div style="font-size:8px;text-transform:uppercase;letter-spacing:0.07em;opacity:0.6;margin-top:16px;margin-bottom:7px;font-weight:600">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;margin-bottom:4px;opacity:0.9">${esc(l.language)} <span style="opacity:0.65">— ${esc(l.level)}</span></div>`).join('')}`:''}
+    ${d.certifications.length?`<div style="font-size:8px;text-transform:uppercase;letter-spacing:0.07em;opacity:0.6;margin-top:16px;margin-bottom:7px;font-weight:600">Certifications</div>${d.certifications.map(c=>`<div style="font-size:8px;margin-bottom:6px;opacity:0.9">${esc(c.name)}<br><span style="opacity:0.65">${esc(c.issuer)}, ${esc(c.year)}</span></div>`).join('')}`:''}
+    ${d.achievements.length?`<div style="font-size:8px;text-transform:uppercase;letter-spacing:0.07em;opacity:0.6;margin-top:16px;margin-bottom:7px;font-weight:600">Achievements</div>${d.achievements.map(a=>`<div style="font-size:8px;margin-bottom:5px;opacity:0.9">${esc(a.title)}<br><span style="opacity:0.65">${esc(a.org)}${a.year?', '+a.year:''}</span></div>`).join('')}`:''}
+  </div>
+  <div style="flex:1;padding:24px 22px">
+    ${d.summary?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px">Profile</div><div style="border-left:2.5px solid ${color};padding-left:10px;font-size:9px;line-height:1.7;color:#333;margin-bottom:18px">${esc(d.summary)}</div>`:''}
+    ${d.experience.length?`
+    <div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;border-bottom:1.5px solid ${color};padding-bottom:3px">Experience</div>
+    ${d.experience.map(e=>`<div style="margin-bottom:13px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:1px">
+        <span style="font-size:9.5px;font-weight:700">${esc(e.role)}</span>
+        <span style="font-size:8.5px;color:#666">${esc(e.start)}${e.current?' – Present':e.end?' – '+esc(e.end):''}</span>
+      </div>
+      <div style="font-size:9px;color:${color};margin-bottom:3px;font-weight:500">${esc(e.company)}${e.location?' · '+esc(e.location):''}</div>
+      <div style="font-size:8.5px;color:#444;line-height:1.65;white-space:pre-line">${esc(e.description)}</div>
+    </div>`).join('')}`:''}
+    ${d.education.length?`
+    <div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;margin-top:14px;border-bottom:1.5px solid ${color};padding-bottom:3px">Education</div>
+    ${d.education.map(e=>`<div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:9.5px;font-weight:700">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</span>
+        <span style="font-size:8.5px;color:#666">${esc(e.start)}${e.end?' – '+esc(e.end):''}</span>
+      </div>
+      <div style="font-size:9px;color:${color};font-weight:500">${esc(e.institution)}${e.gpa?' — GPA: '+esc(e.gpa):''}</div>
+      ${e.description?`<div style="font-size:8.5px;color:#555;margin-top:2px">${esc(e.description)}</div>`:''}
+    </div>`).join('')}`:''}
+    ${d.projects.length?`
+    <div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;margin-top:14px;border-bottom:1.5px solid ${color};padding-bottom:3px">Projects</div>
+    ${d.projects.map(p=>`<div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-size:9.5px;font-weight:700">${esc(p.name)}</span>
+        ${p.url?`<span style="font-size:8px;color:#888">${esc(p.url)}</span>`:''}
+      </div>
+      ${p.tech?`<div style="font-size:8.5px;color:${color};margin-bottom:2px">${esc(p.tech)}</div>`:''}
+      <div style="font-size:8.5px;color:#444;line-height:1.6">${esc(p.description)}</div>
+    </div>`).join('')}`:''}
+    ${d.hobbies?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px;margin-top:14px;border-bottom:1.5px solid ${color};padding-bottom:3px">Interests</div><div style="font-size:8.5px;color:#444">${esc(d.hobbies)}</div>`:''}
+  </div>
+</div>`;
+}
+
+function buildMinimal(d) {
+  return `<div style="${resumeBase}padding:40px 48px;font-family:'DM Sans',system-ui,sans-serif">
+  <div style="border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:16px">
+    <div style="font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#111">${esc(d.fullName)}</div>
+    <div style="font-size:11px;color:#555;margin-top:2px;font-weight:500">${esc(d.jobTitle)}</div>
+    <div style="font-size:8.5px;color:#777;margin-top:5px;display:flex;gap:14px;flex-wrap:wrap">
+      ${[d.email,d.phone,d.location,d.linkedin,d.github].filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join('')}
+    </div>
+  </div>
+  ${d.summary?`<div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:4px">Summary</div><div style="font-size:9px;line-height:1.7;color:#333;margin-bottom:14px">${esc(d.summary)}</div><div style="height:1px;background:#ddd;margin-bottom:14px"></div>`:''}
+  ${d.skills.length?`<div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:4px">Skills</div><div style="font-size:9px;line-height:1.7;color:#333;margin-bottom:14px">${d.skills.join(' · ')}</div><div style="height:1px;background:#ddd;margin-bottom:14px"></div>`:''}
+  ${d.experience.length?`<div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:8px">Experience</div>${d.experience.map(e=>`<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:9.5px;font-weight:700">${esc(e.role)}, ${esc(e.company)}</span>
+      <span style="font-size:8.5px;color:#777;flex-shrink:0;margin-left:8px">${esc(e.start)}${e.current?' – Present':e.end?' – '+esc(e.end):''}</span>
+    </div>
+    ${e.location?`<div style="font-size:8.5px;color:#777;margin-bottom:2px">${esc(e.location)}</div>`:''}
+    <div style="font-size:8.5px;color:#444;line-height:1.65;white-space:pre-line;margin-top:2px">${esc(e.description)}</div>
+  </div>`).join('')}<div style="height:1px;background:#ddd;margin-bottom:14px;margin-top:4px"></div>`:''}
+  ${d.education.length?`<div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:8px">Education</div>${d.education.map(e=>`<div style="display:flex;justify-content:space-between;margin-bottom:7px">
+    <div><span style="font-size:9.5px;font-weight:700">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</span>, ${esc(e.institution)}${e.gpa?' ('+esc(e.gpa)+')':''}</div>
+    <span style="font-size:8.5px;color:#777;flex-shrink:0;margin-left:8px">${esc(e.start)}${e.end?' – '+esc(e.end):''}</span>
+  </div>`).join('')}<div style="height:1px;background:#ddd;margin-bottom:14px;margin-top:4px"></div>`:''}
+  ${d.projects.length?`<div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:8px">Projects</div>${d.projects.map(p=>`<div style="margin-bottom:9px"><span style="font-size:9.5px;font-weight:700">${esc(p.name)}</span>${p.url?`<span style="font-size:8.5px;color:#888;margin-left:8px">${esc(p.url)}</span>`:''}${p.tech?`<span style="font-size:8px;color:#777;margin-left:8px">[${esc(p.tech)}]</span>`:''}<div style="font-size:8.5px;color:#444;line-height:1.6;margin-top:2px">${esc(p.description)}</div></div>`).join('')}<div style="height:1px;background:#ddd;margin-bottom:14px;margin-top:4px"></div>`:''}
+  <div style="display:flex;gap:40px;flex-wrap:wrap">
+    ${d.certifications.length?`<div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:6px">Certifications</div>${d.certifications.map(c=>`<div style="font-size:8.5px;margin-bottom:4px">${esc(c.name)} — ${esc(c.issuer)}, ${esc(c.year)}</div>`).join('')}</div>`:''}
+    ${d.languages.length?`<div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:6px">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;margin-bottom:4px">${esc(l.language)} — ${esc(l.level)}</div>`).join('')}</div>`:''}
+    ${d.achievements.length?`<div><div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#111;margin-bottom:6px">Achievements</div>${d.achievements.map(a=>`<div style="font-size:8.5px;margin-bottom:4px">${esc(a.title)}${a.org?', '+esc(a.org):''}${a.year?', '+esc(a.year):''}</div>`).join('')}</div>`:''}
+  </div>
+</div>`;
+}
+
+function buildModern(d) {
+  const color = '#5B3FDE';
+  return `<div style="${resumeBase}font-family:'DM Sans',system-ui,sans-serif">
+  <div style="background:${color};color:#fff;padding:24px 28px;display:flex;align-items:center;gap:18px">
+    ${avatar(d.fullName, color, 56)}
+    <div>
+      <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em">${esc(d.fullName)}</div>
+      <div style="font-size:10px;opacity:0.8;margin-top:2px">${esc(d.jobTitle)}</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:8px;opacity:0.8;margin-top:6px">
+        ${[d.email,d.phone,d.location].filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join('')}
+        ${d.linkedin?`<span>${esc(d.linkedin)}</span>`:''}
+      </div>
+    </div>
+  </div>
+  <div style="display:flex">
+    <div style="flex:1;padding:20px 22px">
+      ${d.summary?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px">About</div><p style="font-size:9px;line-height:1.7;color:#333;margin-bottom:16px">${esc(d.summary)}</p>`:''}
+      ${d.experience.length?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;padding-bottom:4px;border-bottom:2px solid ${color}25">Experience</div>${d.experience.map(e=>`<div style="margin-bottom:12px;padding-left:10px;border-left:2px solid ${color}30">
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-size:9.5px;font-weight:700">${esc(e.role)}</span>
+          <span style="font-size:8.5px;color:#777">${esc(e.start)}${e.current?' – Present':e.end?' – '+esc(e.end):''}</span>
+        </div>
+        <div style="font-size:9px;color:${color};font-weight:500;margin-bottom:2px">${esc(e.company)}${e.location?' · '+esc(e.location):''}</div>
+        <div style="font-size:8.5px;color:#444;line-height:1.65;white-space:pre-line">${esc(e.description)}</div>
+      </div>`).join('')}`:''}
+      ${d.projects.length?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;margin-top:14px;padding-bottom:4px;border-bottom:2px solid ${color}25">Projects</div>${d.projects.map(p=>`<div style="margin-bottom:9px;padding-left:10px;border-left:2px solid ${color}30"><div style="font-size:9.5px;font-weight:700">${esc(p.name)}${p.tech?`<span style="font-size:8px;color:#888;font-weight:400;margin-left:6px">${esc(p.tech)}</span>`:''}</div><div style="font-size:8.5px;color:#444;line-height:1.6">${esc(p.description)}</div></div>`).join('')}`:''}
+    </div>
+    <div style="width:185px;flex-shrink:0;background:#F9F7FF;padding:18px 14px">
+      ${d.education.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px">Education</div>${d.education.map(e=>`<div style="margin-bottom:10px"><div style="font-size:9px;font-weight:700">${esc(e.degree)}</div><div style="font-size:8.5px;color:#555">${esc(e.field||'')}</div><div style="font-size:8.5px;color:${color}">${esc(e.institution)}</div><div style="font-size:8px;color:#888">${esc(e.start)}${e.end?' – '+esc(e.end):''}${e.gpa?' · '+esc(e.gpa):''}</div></div>`).join('')}`:''}
+      ${d.skills.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-top:12px;margin-bottom:7px">Skills</div><div style="display:flex;flex-wrap:wrap;gap:3px">${d.skills.map(s=>`<span style="background:${color}18;color:${color};border-radius:3px;padding:2px 6px;font-size:8px">${esc(s)}</span>`).join('')}</div>`:''}
+      ${d.languages.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-top:12px;margin-bottom:6px">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;color:#555;margin-bottom:3px">${esc(l.language)} <span style="color:#888">— ${esc(l.level)}</span></div>`).join('')}`:''}
+      ${d.certifications.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-top:12px;margin-bottom:6px">Certs</div>${d.certifications.map(c=>`<div style="font-size:8px;color:#555;margin-bottom:4px">${esc(c.name)}<br><span style="color:#888">${esc(c.year)}</span></div>`).join('')}`:''}
+      ${d.achievements.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.07em;margin-top:12px;margin-bottom:6px">Awards</div>${d.achievements.map(a=>`<div style="font-size:8px;color:#555;margin-bottom:4px">${esc(a.title)}<br><span style="color:#888">${esc(a.org)||''}${a.year?', '+a.year:''}</span></div>`).join('')}`:''}
+    </div>
+  </div>
+</div>`;
+}
+
+function buildCreative(d) {
+  const color = '#0F766E';
+  const accent = '#14B8A6';
+  return `<div style="${resumeBase}font-family:'DM Sans',system-ui,sans-serif">
+  <div style="display:flex">
+    <div style="width:210px;flex-shrink:0;background:${color};color:#fff;padding:24px 16px;min-height:1123px">
+      <div style="text-align:center;margin-bottom:16px">${avatar(d.fullName,color,58)}</div>
+      <div style="font-size:13px;font-weight:700;text-align:center;margin-bottom:3px">${esc(d.fullName)}</div>
+      <div style="font-size:9px;opacity:0.75;text-align:center;margin-bottom:20px;font-style:italic">${esc(d.jobTitle)}</div>
+      <div style="height:1px;background:rgba(255,255,255,0.2);margin-bottom:14px"></div>
+      <div style="font-size:8px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:8px;font-weight:700">Contact</div>
+      ${[d.email,d.phone,d.location,d.linkedin,d.github].filter(Boolean).map(c=>`<div style="font-size:8px;margin-bottom:5px;opacity:0.9;word-break:break-all;display:flex;gap:4px;align-items:flex-start"><span style="opacity:0.5;flex-shrink:0">›</span>${esc(c)}</div>`).join('')}
+      ${d.skills.length?`<div style="height:1px;background:rgba(255,255,255,0.2);margin:14px 0"></div><div style="font-size:8px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:8px;font-weight:700">Skills</div><div style="display:flex;flex-wrap:wrap;gap:3px">${d.skills.map(s=>`<span style="background:rgba(255,255,255,0.12);border-radius:2px;padding:2px 6px;font-size:7.5px;margin-bottom:2px">${esc(s)}</span>`).join('')}</div>`:''}
+      ${d.languages.length?`<div style="height:1px;background:rgba(255,255,255,0.2);margin:14px 0"></div><div style="font-size:8px;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:8px;font-weight:700">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;margin-bottom:5px;opacity:0.9"><span>${esc(l.language)}</span><span style="opacity:0.6;font-size:7.5px;display:block">${esc(l.level)}</span></div>`).join('')}`:''}
+    </div>
+    <div style="flex:1;padding:24px 20px">
+      ${d.summary?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">Profile</div><div style="border-left:3px solid ${accent};padding-left:10px;font-size:9px;line-height:1.7;color:#333;margin-bottom:18px">${esc(d.summary)}</div>`:''}
+      ${d.experience.length?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;display:flex;align-items:center;gap:8px"><div style="height:1px;background:${color};flex:1;opacity:0.3"></div>Experience<div style="height:1px;background:${color};flex:1;opacity:0.3"></div></div>${d.experience.map(e=>`<div style="margin-bottom:13px;position:relative;padding-left:12px"><div style="position:absolute;left:0;top:4px;width:5px;height:5px;border-radius:50%;background:${accent}"></div>
+        <div style="display:flex;justify-content:space-between"><span style="font-size:9.5px;font-weight:700">${esc(e.role)}</span><span style="font-size:8.5px;color:#888">${esc(e.start)}${e.current?' – Present':e.end?' – '+esc(e.end):''}</span></div>
+        <div style="font-size:9px;color:${color};font-weight:500;margin-bottom:3px">${esc(e.company)}${e.location?' · '+esc(e.location):''}</div>
+        <div style="font-size:8.5px;color:#444;line-height:1.65;white-space:pre-line">${esc(e.description)}</div></div>`).join('')}`:''}
+      ${d.education.length?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;margin-top:14px;display:flex;align-items:center;gap:8px"><div style="height:1px;background:${color};flex:1;opacity:0.3"></div>Education<div style="height:1px;background:${color};flex:1;opacity:0.3"></div></div>${d.education.map(e=>`<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between"><span style="font-size:9.5px;font-weight:700">${esc(e.degree)}${e.field?' in '+esc(e.field):''}</span><span style="font-size:8.5px;color:#888">${esc(e.start)}${e.end?' – '+esc(e.end):''}</span></div><div style="font-size:9px;color:${color}">${esc(e.institution)}${e.gpa?' — '+esc(e.gpa):''}</div></div>`).join('')}`:''}
+      ${d.projects.length?`<div style="font-size:9px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;margin-top:14px;display:flex;align-items:center;gap:8px"><div style="height:1px;background:${color};flex:1;opacity:0.3"></div>Projects<div style="height:1px;background:${color};flex:1;opacity:0.3"></div></div>${d.projects.map(p=>`<div style="margin-bottom:9px"><div style="font-size:9.5px;font-weight:700">${esc(p.name)}${p.url?`<span style="font-size:8px;color:#888;margin-left:6px">${esc(p.url)}</span>`:''}</div>${p.tech?`<div style="font-size:8.5px;color:${color};margin-bottom:2px">${esc(p.tech)}</div>`:''}<div style="font-size:8.5px;color:#444;line-height:1.6">${esc(p.description)}</div></div>`).join('')}`:''}
+      ${(d.certifications.length||d.achievements.length)?`<div style="display:flex;gap:20px;margin-top:14px">
+        ${d.certifications.length?`<div style="flex:1"><div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Certifications</div>${d.certifications.map(c=>`<div style="font-size:8.5px;color:#444;margin-bottom:4px">${esc(c.name)} — ${esc(c.issuer)}, ${esc(c.year)}</div>`).join('')}</div>`:''}
+        ${d.achievements.length?`<div style="flex:1"><div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Achievements</div>${d.achievements.map(a=>`<div style="font-size:8.5px;color:#444;margin-bottom:4px">${esc(a.title)}, ${esc(a.org)} ${a.year?'('+a.year+')':''}</div>`).join('')}</div>`:''}
+      </div>`:''}
+    </div>
+  </div>
+</div>`;
+}
+
+function buildAcademic(d) {
+  return `<div style="${resumeBase}padding:36px 48px;font-family:'Instrument Serif',Georgia,serif">
+  <div style="text-align:center;border-bottom:1px solid #ccc;padding-bottom:14px;margin-bottom:16px">
+    <div style="font-size:20px;font-weight:700;letter-spacing:0.02em;color:#1a1a1a">${esc(d.fullName).toUpperCase()}</div>
+    <div style="font-size:10px;color:#555;margin-top:4px;font-style:italic">${esc(d.jobTitle)}</div>
+    <div style="font-size:8.5px;color:#777;margin-top:6px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+      ${[d.email,d.phone,d.location,d.linkedin,d.github,d.website].filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join(' | '.split('').map(c=>`<span>${c}</span>`).join(''))}
+    </div>
+  </div>
+  ${d.summary?`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:5px;text-align:center">Research Interests / Profile</div><p style="font-size:9px;line-height:1.8;color:#444;text-align:justify;margin-bottom:14px;border-bottom:0.5px solid #ddd;padding-bottom:14px">${esc(d.summary)}</p>`:''}
+  ${d.education.length?`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:8px">Education</div>${d.education.map(e=>`<div style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline">
+    <div><span style="font-size:9.5px;font-weight:700;font-style:italic">${esc(e.degree)}${e.field?', '+esc(e.field):''}</span><br><span style="font-size:9px;color:#444">${esc(e.institution)}</span>${e.gpa?`<span style="font-size:8.5px;color:#888"> — ${esc(e.gpa)}</span>`:''}<br>${e.description?`<span style="font-size:8.5px;color:#666;font-style:italic">${esc(e.description)}</span>`:''}</div>
+    <span style="font-size:8.5px;color:#888;flex-shrink:0;margin-left:10px">${esc(e.start)}${e.end?' – '+esc(e.end):''}</span>
+  </div>`).join('')}<div style="height:0.5px;background:#ddd;margin:12px 0"></div>`:''}
+  ${d.experience.length?`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:8px">Professional Experience</div>${d.experience.map(e=>`<div style="margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between">
+      <span style="font-size:9.5px;font-weight:700;font-style:italic">${esc(e.role)}</span>
+      <span style="font-size:8.5px;color:#888">${esc(e.start)}${e.current?' – Present':e.end?' – '+esc(e.end):''}</span>
+    </div>
+    <div style="font-size:9px;color:#555;margin-bottom:3px">${esc(e.company)}${e.location?' · '+esc(e.location):''}</div>
+    <div style="font-size:8.5px;color:#444;line-height:1.7;white-space:pre-line">${esc(e.description)}</div>
+  </div>`).join('')}<div style="height:0.5px;background:#ddd;margin:12px 0"></div>`:''}
+  ${d.projects.length?`<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:8px">Research / Projects</div>${d.projects.map(p=>`<div style="margin-bottom:9px"><span style="font-size:9.5px;font-weight:700;font-style:italic">${esc(p.name)}</span>${p.tech?`<span style="font-size:8.5px;color:#888;margin-left:6px">(${esc(p.tech)})</span>`:''}<br><span style="font-size:8.5px;color:#444;line-height:1.65">${esc(p.description)}</span></div>`).join('')}<div style="height:0.5px;background:#ddd;margin:12px 0"></div>`:''}
+  <div style="display:flex;gap:40px;flex-wrap:wrap">
+    ${d.skills.length?`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:6px">Technical Skills</div><div style="font-size:8.5px;color:#444">${d.skills.join(' · ')}</div></div>`:''}
+    ${d.languages.length?`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:6px">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;color:#444;margin-bottom:3px">${esc(l.language)} — ${esc(l.level)}</div>`).join('')}</div>`:''}
+    ${d.certifications.length?`<div><div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#333;margin-bottom:6px">Certifications</div>${d.certifications.map(c=>`<div style="font-size:8.5px;color:#444;margin-bottom:3px">${esc(c.name)}, ${esc(c.issuer)} (${esc(c.year)})</div>`).join('')}</div>`:''}
+  </div>
+</div>`;
+}
+
+function buildTechnical(d) {
+  const color = '#92400E';
+  const accent = '#D97706';
+  return `<div style="${resumeBase}font-family:'DM Mono',monospace">
+  <div style="background:#1C1917;color:#F5F3EF;padding:24px 26px">
+    <div style="font-size:17px;font-weight:600;letter-spacing:-0.01em;color:#FAFAF9">${esc(d.fullName)}</div>
+    <div style="font-size:9.5px;color:${accent};margin-top:3px;letter-spacing:0.02em">${esc(d.jobTitle)}</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:8px;color:#A8A29E;margin-top:7px">
+      ${[d.email,d.phone,d.location,d.linkedin,d.github].filter(Boolean).map(c=>`<span style="color:#78716C">&gt; </span><span>${esc(c)}</span>`).join('')}
+    </div>
+  </div>
+  <div style="display:flex">
+    <div style="flex:1;padding:18px 20px">
+      ${d.summary?`<div style="font-size:8px;font-weight:700;font-family:'DM Mono',monospace;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-bottom:5px">## About</div><p style="font-size:8.5px;line-height:1.75;color:#44403C;margin-bottom:16px;border-left:3px solid ${accent};padding-left:10px;font-family:'DM Sans',sans-serif">${esc(d.summary)}</p>`:''}
+      ${d.experience.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px;border-bottom:1px solid ${color}30;padding-bottom:3px">## Experience</div>${d.experience.map(e=>`<div style="margin-bottom:13px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font-size:9.5px;font-weight:600;color:#1C1917;font-family:'DM Sans',sans-serif">${esc(e.role)}</span>
+          <span style="font-size:8px;color:#78716C;font-family:'DM Mono',monospace">${esc(e.start)}${e.current?' → now':e.end?' → '+esc(e.end):''}</span>
+        </div>
+        <div style="font-size:9px;color:${accent};margin-bottom:3px;font-family:'DM Sans',sans-serif">${esc(e.company)}${e.location?' · '+esc(e.location):''}</div>
+        <div style="font-size:8.5px;color:#44403C;line-height:1.65;white-space:pre-line;font-family:'DM Sans',sans-serif">${esc(e.description)}</div>
+      </div>`).join('')}`:''}
+      ${d.projects.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-bottom:8px;margin-top:14px;border-bottom:1px solid ${color}30;padding-bottom:3px">## Projects</div>${d.projects.map(p=>`<div style="margin-bottom:10px;border:1px solid #E7E5E4;border-radius:4px;padding:8px 10px"><div style="font-size:9px;font-weight:600;color:#1C1917;font-family:'DM Sans',sans-serif">${esc(p.name)}</div>${p.url?`<div style="font-size:7.5px;color:#78716C;font-family:'DM Mono',monospace;margin-bottom:2px">&gt; ${esc(p.url)}</div>`:''}<div style="font-size:8px;color:${accent};margin-bottom:3px;font-family:'DM Mono',monospace">[${esc(p.tech||'')}]</div><div style="font-size:8.5px;color:#44403C;font-family:'DM Sans',sans-serif;line-height:1.6">${esc(p.description)}</div></div>`).join('')}`:''}
+    </div>
+    <div style="width:180px;flex-shrink:0;background:#FAFAF9;border-left:1px solid #E7E5E4;padding:18px 14px">
+      ${d.education.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-bottom:7px">Education</div>${d.education.map(e=>`<div style="margin-bottom:10px"><div style="font-size:9px;font-weight:600;font-family:'DM Sans',sans-serif">${esc(e.degree)}</div><div style="font-size:8.5px;color:#555;font-family:'DM Sans',sans-serif">${esc(e.field||'')}</div><div style="font-size:8.5px;color:${color};font-family:'DM Sans',sans-serif">${esc(e.institution)}</div><div style="font-size:7.5px;color:#78716C">${esc(e.start)}${e.end?' → '+esc(e.end):''}${e.gpa?' · '+esc(e.gpa):''}</div></div>`).join('')}`:''}
+      ${d.skills.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-top:12px;margin-bottom:7px">Tech Stack</div><div style="display:flex;flex-wrap:wrap;gap:3px">${d.skills.map(s=>`<span style="background:${color}12;color:${color};border:1px solid ${color}25;border-radius:2px;padding:1px 5px;font-size:7.5px;font-family:'DM Mono',monospace">${esc(s)}</span>`).join('')}</div>`:''}
+      ${d.languages.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-top:12px;margin-bottom:6px">Languages</div>${d.languages.map(l=>`<div style="font-size:8.5px;color:#555;margin-bottom:3px;font-family:'DM Sans',sans-serif">${esc(l.language)} <span style="color:#78716C;font-size:8px">— ${esc(l.level)}</span></div>`).join('')}`:''}
+      ${d.certifications.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-top:12px;margin-bottom:6px">Certs</div>${d.certifications.map(c=>`<div style="font-size:8px;color:#555;margin-bottom:4px;font-family:'DM Sans',sans-serif">${esc(c.name)}<span style="display:block;color:#78716C;font-size:7.5px">${esc(c.year)}</span></div>`).join('')}`:''}
+      ${d.achievements.length?`<div style="font-size:8px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:0.09em;margin-top:12px;margin-bottom:6px">Awards</div>${d.achievements.map(a=>`<div style="font-size:8px;color:#555;margin-bottom:4px;font-family:'DM Sans',sans-serif">${esc(a.title)}<span style="display:block;color:#78716C;font-size:7.5px">${esc(a.org)||''}${a.year?', '+a.year:''}</span></div>`).join('')}`:''}
+    </div>
+  </div>
+</div>`;
+}
+
+// ============================================================
+// LIVE PREVIEW RENDERER
+// ============================================================
+let previewDebounce = null;
+function renderPreview() {
+  clearTimeout(previewDebounce);
+  previewDebounce = setTimeout(() => {
+    const el = document.getElementById('resume-preview');
+    if (el) {
+      el.innerHTML = buildResumeHTML(data, currentTemplate);
+      // Scale to fit panel
+      const panel = document.getElementById('preview-inner');
+      if (panel) {
+        const panelW = panel.clientWidth - 32;
+        const scale = Math.min(1, panelW / 794);
+        el.style.transform = `scale(${scale})`;
+        el.style.transformOrigin = 'top left';
+        el.style.width = '794px';
+        panel.style.height = Math.round(1123 * scale) + 'px';
+      }
+    }
+    // Also update full preview if in preview section
+    const fullEl = document.getElementById('full-preview-target');
+    if (fullEl) fullEl.innerHTML = buildResumeHTML(data, currentTemplate);
+  }, 150);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('resize', renderPreview);
+document.addEventListener('DOMContentLoaded', () => {
+  showSection('dashboard');
+  renderPreview();
+});
+</script>
+</body>
+</html>
